@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vocabulary Trainer</title>
+<meta name="claude:search" content="A flashcard app for Eiken Pre-1 and IELTS level English words and phrases, with Japanese meanings and English definitions. Six modes: English to Japanese, English definition, typing, Japanese to English typing, and phrases both ways. Sets of 20 words and a review of words marked not yet, with a separate record for each learner.">
+<link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="robots" content="noindex">
+<script src="test.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd84d,#1c1a10);--ink:light-dark(#1c1a10,#fff6d6);--mute:light-dark(#5d5530,#bfb58c);--line:light-dark(#1c1a10,#6d6540);--blue:light-dark(#1c1a10,#fff6d6);--on:light-dark(#ffd84d,#1c1a10);--amber:light-dark(#1f6f8b,#7fd0ea);--red:light-dark(#d3322a,#ff7a6b);--green:light-dark(#17774a,#6fd09a);--card:light-dark(#fffdf4,#2a2718);--gn:light-dark(#fff,#1c1a10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:18px 16px 4px}
+.top{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:28px;line-height:1.05;margin:0;font-weight:800;flex:1}
+.who{display:flex;gap:8px}
+.who button{border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;border-radius:14px;min-width:56px;min-height:46px;font-size:20px;cursor:pointer;font-weight:700}
+.who button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<header><div class="top" style="display:block"><a href="../" style="display:inline-block;margin:0 0 8px;color:inherit;min-height:32px">← Menu</a></div><div class="top"><h1>Vocabulary Trainer</h1><div class="who" id="who"><button data-u="K">K</button><button data-u="A">A</button></div></div></header>
+
+<style>
+main{max-width:720px;margin:0 auto;padding:14px 16px 40px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.modes button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 6px;min-height:52px;cursor:pointer;font-weight:700;font-size:14px;line-height:1.25}
+.modes button[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:var(--on)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.bar select,.bar button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 10px;min-height:44px;cursor:pointer}
+.bar label{display:flex;align-items:center;gap:6px;min-height:44px;font-size:15px}
+.bar input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue)}
+.prog{height:10px;background:color-mix(in srgb,var(--ink) 15%,transparent);border-radius:4px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--amber);width:0}
+.stat{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin:6px 0 10px}
+</style>
+<main>
+<div class="modes" id="modes"></div>
+<div class="bar">
+<select id="set" aria-label="Set"></select>
+<label><input type="checkbox" id="weak">Not yet only</label>
+<label><input type="checkbox" id="skipk" checked>Skip "Got it" words</label>
+<button id="shuf">Shuffle</button>
+</div>
+<div class="prog"><i id="pbar"></i></div>
+<div class="stat"><span id="pos"></span><span id="known"></span></div>
+
+<style>
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:26px 20px;min-height:300px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+.q{font-size:40px;line-height:1.1;font-weight:800;word-break:break-word;margin-top:8px}
+.q.ja{font-size:28px;font-family:system-ui,sans-serif}
+.q.ph{font-size:30px}
+.hint{font-size:14px;color:var(--mute);margin:0}
+.ans{font-size:22px;font-weight:700;min-height:1.6em;font-family:system-ui,sans-serif}
+.ans.def{font-size:19px;font-weight:500;font-family:system-ui,sans-serif}
+.ans.ok{color:var(--green)}.ans.ng{color:var(--red)}
+.ty{width:100%;max-width:420px;font-size:20px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-align:center}
+.ty:focus{outline:3px solid var(--blue);outline-offset:1px}
+.ty.ok{border-color:var(--green)}.ty.ng{border-color:var(--red)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:auto}
+.btns button{border:0;border-radius:12px;padding:12px 18px;min-height:48px;min-width:110px;font-weight:700;cursor:pointer;font-size:16px}
+.b-main{background:var(--blue);color:var(--on)}
+.b-ok{background:var(--green);color:var(--gn)}
+.b-ng{background:var(--red);color:var(--gn)}
+.b-sub{background:transparent;color:var(--ink);border:2px solid var(--line)!important}
+button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.nav{display:flex;justify-content:space-between;margin-top:12px}
+.nav button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 16px;min-height:44px;cursor:pointer}
+.pick{font-size:26px;font-weight:800;margin:auto 0 0}.big{display:flex;gap:14px;margin-bottom:auto}.big button{width:110px;height:96px;font-size:44px;font-weight:800;border:2px solid var(--line);border-radius:20px;background:var(--bg);color:var(--ink);cursor:pointer}
+.empty{color:var(--mute);margin:auto}
+.note{font-size:13px;color:var(--mute);margin-top:18px;line-height:1.5}
+</style>
+<section class="card" id="card" aria-live="polite"></section>
+<div class="nav"><button id="prev">← Back</button><button id="next">Next →</button></div>
+<p class="note">The words, Japanese meanings and English definitions were chosen and written for this app at Eiken Pre-1 and IELTS level (not copied from any published word book). Your "Got it" and "Not yet" records are saved only in this browser.</p>
+</main>
+
+<script>
+{
+const W=`abolish|廃止する|to officially end a law or system
+abundant|豊富な|existing in large amounts
+accelerate|加速する、促進する|to make something happen faster
+accommodate|収容する、適応させる|to provide space for; to adapt to
+accumulate|蓄積する|to gradually collect or increase
+accurate|正確な|correct in every detail
+acknowledge|認める|to accept that something is true
+acquire|獲得する、習得する|to get or gain something
+adequate|十分な、適切な|enough or good enough for a purpose
+adjacent|隣接した|next to or near something
+advocate|主張する、擁護する|to publicly support an idea
+affluent|裕福な|having a lot of money
+aggravate|悪化させる|to make a problem worse
+alleviate|和らげる、軽減する|to make pain or a problem less severe
+allocate|割り当てる|to give something for a particular purpose
+ambiguous|あいまいな|having more than one possible meaning
+amend|修正する|to change a law or document slightly
+anticipate|予期する|to expect something to happen
+apparent|明らかな、見かけの|easy to see; seeming to be true
+arbitrary|恣意的な、勝手な|based on chance rather than reason
+articulate|はっきり述べる|to express ideas clearly in words
+aspire|熱望する|to have a strong wish to achieve something
+assess|評価する|to judge the quality or value of something
+attain|達成する|to succeed in getting something after effort
+attribute|（～の）せいにする、属性|to say something is caused by; a quality
+authentic|本物の|real, not a copy
+autonomy|自治、自主性|the freedom to govern or decide for yourself
+bias|偏見、偏り|an unfair preference for or against something
+bolster|強化する、支える|to support or make stronger
+breakthrough|飛躍的進歩|an important new discovery or development
+bureaucracy|官僚制、お役所仕事|a complex system of rules in an organization
+catastrophe|大災害、大惨事|a sudden event causing great damage
+cease|やめる、終わる|to stop happening or doing something
+coherent|筋の通った|logical and well organized
+coincide|同時に起こる、一致する|to happen at the same time
+collaborate|協力する|to work together with others
+commence|始まる、開始する|to begin
+commodity|商品、産物|a product that can be bought and sold
+compensate|補償する、埋め合わせる|to pay or make up for a loss
+compile|編集する、まとめる|to collect information into a list or book
+complement|補完する|to go well with and improve something
+comply|従う、応じる|to obey a rule or request
+comprehensive|包括的な|including everything that is needed
+comprise|～から成る|to consist of particular parts
+conceal|隠す|to hide something
+concede|（しぶしぶ）認める|to admit that something is true
+conceive|思いつく、想像する|to form an idea in your mind
+concise|簡潔な|short and clear
+confine|制限する、閉じ込める|to keep within limits
+conform|従う、順応する|to follow accepted rules or behaviour
+consecutive|連続した|following one after another
+consensus|合意、総意|general agreement among a group
+conserve|保護する、節約する|to protect from harm or waste
+considerable|かなりの|large in size or amount
+constitute|構成する|to form or make up something
+constrain|制約する|to limit or restrict
+contaminate|汚染する|to make something dirty or poisonous
+contemplate|熟考する|to think about something carefully
+contend|主張する、争う|to claim that something is true; to compete
+controversy|論争|a public disagreement about an issue
+conventional|従来の、型にはまった|following traditional ways
+convey|伝える、運ぶ|to communicate or carry something
+cultivate|耕す、育てる|to prepare land for crops; to develop
+curb|抑制する|to control or limit something bad
+curtail|削減する、切り詰める|to reduce or limit something
+deceive|だます|to make someone believe something false
+decline|減少する、断る|to become less; to refuse politely
+deduce|推論する|to reach a conclusion from evidence
+deficiency|不足、欠陥|a lack of something needed
+deliberate|意図的な、慎重な|done on purpose; careful
+depict|描写する|to show in a picture or words
+deplete|枯渇させる|to use up a supply of something
+deprive|奪う|to take something important away from someone
+derive|引き出す、由来する|to get something from a source
+designate|指定する|to officially choose for a purpose
+deteriorate|悪化する|to become worse
+deviate|逸脱する|to move away from the usual way
+devise|考案する|to invent a plan or method
+diminish|減少する、減らす|to become or make smaller
+discard|捨てる|to throw away something not wanted
+discrepancy|食い違い|a difference between things that should match
+disperse|分散させる、散らす|to spread over a wide area
+disrupt|混乱させる、妨げる|to stop something from continuing normally
+distinguish|区別する|to recognize the difference between things
+diverse|多様な|including many different types
+dominant|支配的な、優勢な|more powerful or important than others
+drastic|抜本的な、思い切った|extreme and sudden
+durable|耐久性のある|able to last a long time
+elaborate|詳しく述べる、精巧な|to explain in more detail; detailed
+eligible|資格のある|allowed to do or receive something
+eliminate|取り除く|to completely remove something
+eloquent|雄弁な|able to speak well and persuasively
+embrace|受け入れる、抱きしめる|to accept an idea eagerly
+emerge|現れる|to appear or become known
+emit|排出する、放つ|to send out gas, light or heat
+empirical|経験的な、実証的な|based on observation or experiment
+encompass|含む、取り囲む|to include a wide range of things
+endorse|支持する、承認する|to publicly approve of something
+endure|耐える、持続する|to suffer patiently; to last
+enhance|高める、向上させる|to improve the quality of something
+enormous|巨大な、莫大な|extremely large
+ensure|確実にする|to make certain that something happens
+entail|伴う、必要とする|to involve as a necessary part
+equivalent|同等の、相当するもの|equal in value or meaning
+eradicate|根絶する|to destroy something completely
+erode|侵食する、むしばむ|to gradually damage or wear away
+escalate|段階的に拡大する|to become more serious or intense
+evaluate|評価する|to judge the value or quality of
+evident|明白な|clear and easy to see
+exaggerate|誇張する|to describe as bigger than it is
+exceed|超える|to be greater than a limit
+exclude|除外する|to deliberately leave out
+exempt|免除された|free from a duty or rule
+exhaust|使い果たす、疲れ果てさせる|to use up completely; to tire out
+expand|拡大する|to become or make larger
+exploit|利用する、搾取する|to use fully; to use unfairly
+facilitate|容易にする、促進する|to make an action or process easier
+feasible|実現可能な|possible to do
+fluctuate|変動する|to change often in amount or level
+foster|育成する、促進する|to encourage the development of
+fragile|壊れやすい、もろい|easily broken or damaged
+fundamental|根本的な|basic and very important
+generate|生み出す、発生させる|to produce or create
+hamper|妨げる|to make it difficult to do something
+hazardous|危険な|dangerous, especially to health
+hinder|妨げる|to slow down or prevent progress
+hypothesis|仮説|an idea that has not yet been proved
+identical|まったく同じ|exactly the same
+imminent|差し迫った|about to happen very soon
+impair|損なう、弱める|to damage or make worse
+implement|実行する、実施する|to put a plan into action
+implication|影響、含意|a possible effect or hidden meaning
+impose|課す、押しつける|to force a rule or tax on someone
+incentive|動機、奨励策|something that encourages action
+incorporate|組み込む|to include as part of something
+indispensable|不可欠な|absolutely necessary
+induce|引き起こす、説得する|to cause something to happen
+inevitable|避けられない|certain to happen
+infer|推論する|to reach an opinion from evidence
+inherent|本来備わっている|existing as a natural part of something
+inhibit|抑制する、妨げる|to prevent or slow down
+initiate|始める|to cause something to begin
+innovative|革新的な|using new ideas or methods
+integrate|統合する|to combine parts into a whole
+intervene|介入する|to become involved to change a situation
+intrinsic|本質的な|belonging naturally to something
+invaluable|非常に貴重な|extremely useful
+irrelevant|無関係な|not connected with the subject
+justify|正当化する|to show that something is reasonable
+legitimate|正当な、合法的な|allowed by law or fair
+lucrative|もうかる|producing a lot of money
+mandatory|義務的な|required by a rule or law
+manipulate|操作する、操る|to control or influence cleverly
+marginal|わずかな、周辺的な|very small; not central
+mitigate|緩和する|to make something less harmful
+modify|修正する|to change slightly
+monotonous|単調な|boring because it never changes
+notable|注目すべき|important or interesting
+notorious|悪名高い|famous for something bad
+novel|斬新な、小説|new and unusual; a long story
+obsolete|時代遅れの|no longer used because out of date
+obstacle|障害|something that blocks progress
+offset|相殺する|to balance the effect of something
+ongoing|進行中の|continuing to happen
+outbreak|発生、勃発|a sudden start of disease or war
+overlook|見落とす、見渡す|to fail to notice
+paradox|逆説、矛盾|a statement that seems impossible but is true
+perceive|知覚する、認識する|to notice or understand
+perpetual|永続的な|never ending
+persist|持続する、固執する|to continue to exist or try
+plausible|もっともらしい|seeming reasonable or likely
+plummet|急落する|to fall suddenly and quickly
+precede|先行する|to come before something
+predominant|支配的な、主な|most common or strongest
+preliminary|予備の|coming before the main part
+prevail|普及する、勝る|to be common; to win
+prohibit|禁止する|to officially forbid
+prominent|目立つ、著名な|important or easy to see
+prosper|繁栄する|to be successful
+provoke|引き起こす、挑発する|to cause a reaction, often anger
+prudent|慎重な、賢明な|careful and sensible
+pursue|追求する|to try to achieve over time
+radical|根本的な、急進的な|very new and different; extreme
+reconcile|和解させる、両立させる|to make two things agree
+refrain|控える|to stop yourself from doing something
+reinforce|強化する|to make stronger
+reluctant|気が進まない|not willing to do something
+remedy|改善策、治療|a way to solve a problem or cure an illness
+render|～にする、与える|to cause to become; to provide
+renowned|有名な|famous and admired
+resilient|回復力のある|able to recover quickly from difficulty
+restore|回復させる、修復する|to bring back to a former condition
+retain|保持する|to keep or continue to have
+retrieve|取り戻す|to get something back
+revenue|収入、歳入|money received by a business or government
+rigorous|厳格な、綿密な|very careful and thorough
+scrutiny|精査|careful and detailed examination
+sophisticated|洗練された、高度な|advanced and complex
+speculate|推測する|to guess without full information
+stagnant|停滞した|not moving or developing
+subsequent|その後の|happening after something else
+substantial|かなりの、実質的な|large in amount or importance
+sufficient|十分な|enough for a purpose
+supplement|補う、補足|to add something to make it complete
+surge|急増する|to increase suddenly and strongly
+sustainable|持続可能な|able to continue without harming the environment
+tangible|有形の、明白な|real and able to be touched or seen
+tedious|退屈な|long and boring
+tentative|仮の、ためらいがちな|not certain or final
+thrive|繁栄する、よく育つ|to grow or develop successfully
+trigger|引き起こす、きっかけ|to cause something to start
+undermine|徐々に弱める|to make weaker gradually
+unprecedented|前例のない|never having happened before
+uphold|支持する、維持する|to support a law or decision
+utilize|利用する|to use something effectively
+viable|実行可能な|able to work successfully
+vulnerable|弱い、傷つきやすい|easily harmed or attacked
+yield|産出する、屈する|to produce; to give way
+abrupt|突然の|sudden and unexpected
+absorb|吸収する|to take in liquid, heat or information
+absurd|ばかげた|completely unreasonable or silly
+abuse|乱用する、虐待|to use wrongly or treat cruelly
+accountable|説明責任のある|responsible for your actions and expected to explain them
+adhere|くっつく、（規則を）守る|to stick to something; to follow a rule
+administer|管理する、（薬を）投与する|to manage an organization; to give medicine
+adolescent|青年期の若者|a young person developing into an adult
+adopt|採用する、養子にする|to start using an idea or method; to take a child as your own
+adverse|不利な、有害な|having a bad or harmful effect
+affirm|断言する|to state firmly that something is true
+agenda|議題、課題|a list of matters to discuss or deal with
+aggregate|合計の、総計|a total made by adding things together
+agile|機敏な|able to move or think quickly
+alienate|疎遠にする|to make someone feel they do not belong
+allege|（証拠なしに）主張する|to claim something is true without proof
+allergic|アレルギーの|becoming ill from a particular food or substance
+altitude|高度|height above sea level
+altruistic|利他的な|caring about others more than yourself
+ample|十分な、豊富な|more than enough
+analogy|類推、たとえ|a comparison used to explain something
+ancestor|先祖|a family member who lived long ago
+anonymous|匿名の|with a name that is not known
+antibiotic|抗生物質|a medicine that kills bacteria
+anxiety|不安|a feeling of worry about the future
+apathy|無関心|a lack of interest or concern
+applaud|拍手する、称賛する|to clap or praise
+apprehensive|不安な、心配して|worried about something that may happen
+aptitude|適性、才能|a natural ability to learn or do something
+architecture|建築、構造|the design and style of buildings
+arid|乾燥した|having very little rain
+arouse|（感情を）呼び起こす|to make someone have a feeling
+assemble|集める、組み立てる|to gather together; to put parts together
+assert|断言する、主張する|to say firmly that something is true
+asset|資産、強み|something valuable or useful
+assign|割り当てる、任命する|to give someone a task or position
+assume|仮定する、引き受ける|to accept as true without proof; to take on a role
+astonish|驚かせる|to surprise someone very much
+atmosphere|大気、雰囲気|the air around the earth; the feeling of a place
+attentive|注意深い|listening or watching carefully
+audit|監査、監査する|an official examination of accounts
+authorize|許可する、権限を与える|to give official permission for something
+aviation|航空|the business of flying aircraft
+avert|防ぐ、（目を）そらす|to prevent something bad; to look away
+awkward|気まずい、不器用な|embarrassing; not graceful
+ban|禁止する|to say officially that something is not allowed
+bankrupt|破産した|unable to pay your debts
+barren|不毛の|too poor for plants to grow
+beneficial|有益な|having a good effect
+bewilder|当惑させる|to confuse someone completely
+biodiversity|生物多様性|the variety of living things in an area
+blunt|率直な、鈍い|saying exactly what you think; not sharp
+boost|高める、押し上げる|to increase or improve something
+brisk|活発な、きびきびした|quick and full of energy
+burden|負担、重荷|something difficult that you must deal with
+candid|率直な|honest and direct
+capacity|収容能力、能力|the amount something can hold; ability
+captivate|魅了する|to hold someone's attention by being attractive
+carbon footprint|二酸化炭素排出量|the carbon dioxide produced by a person or activity
+cautious|用心深い|careful to avoid danger
+censor|検閲する|to remove parts considered unacceptable
+chronic|慢性の|lasting for a long time
+circulate|循環する、広まる|to move around or pass from person to person
+circumstance|状況、事情|the conditions that affect a situation
+cite|引用する、挙げる|to mention as an example or proof
+clarify|明確にする|to make something easier to understand
+clash|衝突する、対立|to fight or disagree strongly
+clinical|臨床の|relating to the treatment of patients
+cognitive|認知の|relating to thinking and learning
+collapse|崩壊する、倒れる|to fall down suddenly; to fail completely
+colleague|同僚|a person you work with
+combat|戦う、（問題に）取り組む|to fight against something
+commemorate|記念する|to do something to remember a person or event
+commute|通勤する|to travel regularly to and from work
+compatible|両立できる、互換性のある|able to exist or work together
+compel|強いる|to force someone to do something
+competent|有能な|having enough skill to do something well
+complacent|自己満足した|too satisfied with yourself to try harder
+complicated|複雑な|difficult to understand because it has many parts
+component|構成要素、部品|one of the parts of a system or machine
+compromise|妥協する、妥協|to accept less than you want to reach agreement
+compulsory|義務的な、必修の|that must be done because of a rule or law
+condemn|非難する|to say strongly that something is wrong
+confidential|秘密の、内密の|meant to be kept secret
+confiscate|没収する|to officially take something away from someone
+confront|直面する、対決する|to face a difficult situation or person
+congested|混雑した|crowded and blocked, especially with traffic
+consent|同意する、同意|to give permission; agreement
+consequence|結果、影響|a result of an action
+conservative|保守的な|not liking change or new ideas
+conspicuous|目立つ|very easy to notice
+consult|相談する、（辞書などを）調べる|to ask an expert or look at a book for information
+consume|消費する|to use up or eat something
+contagious|（接触）伝染性の|spreading from person to person by contact
+contemporary|現代の、同時代の|belonging to the present or the same time
+contradict|矛盾する、反論する|to say or show the opposite
+contribute|貢献する、寄付する|to give something to help
+controversial|論争を呼ぶ|causing a lot of disagreement
+convert|変える、転換する|to change into a different form
+convict|有罪と宣告する|to decide in court that someone is guilty
+convince|納得させる、確信させる|to make someone believe something
+corrupt|腐敗した、堕落させる|using power dishonestly
+counterpart|対応する人・もの|a person or thing with the same role elsewhere
+courteous|礼儀正しい|polite and respectful
+credible|信用できる|able to be believed
+criterion|基準|a standard used for judging something
+crucial|極めて重要な|extremely important
+crude|粗雑な、天然のままの|simple and rough; in a natural state
+cumulative|累積する|increasing by steady addition
+curriculum|カリキュラム、教育課程|the subjects taught at a school
+debris|がれき、破片|broken pieces left after something is destroyed
+decay|腐敗する、衰える|to be slowly destroyed by natural processes
+decisive|決定的な、決断力のある|settling a result; able to decide quickly
+dedicate|ささげる|to give time and effort completely
+deem|～とみなす|to consider in a particular way
+defect|欠陥|a fault in something
+defer|延期する|to delay until a later time
+deficit|赤字、不足|the amount by which something is too small
+degrade|（質を）低下させる|to make worse in quality
+demographic|人口統計の|relating to the population and its groups
+demolish|取り壊す|to destroy a building completely
+denounce|公然と非難する|to criticize strongly in public
+dense|密集した、濃い|having many things close together
+depression|不景気、うつ病|a period of little economic activity; a mental illness
+descendant|子孫|a person related to someone who lived long ago
+detach|切り離す|to separate one thing from another
+detect|検出する、見つける|to discover something hard to notice
+deter|思いとどまらせる|to discourage someone from doing something
+detrimental|有害な|causing harm or damage
+devastate|壊滅させる|to destroy or damage very badly
+devote|（時間などを）ささげる|to give all your time or energy to
+diagnose|診断する|to find out what illness someone has
+dictate|命令する、書き取らせる|to tell someone exactly what to do; to say words for writing
+dilemma|板ばさみ、ジレンマ|a difficult choice between two things
+dilute|薄める|to make a liquid weaker by adding water
+diplomatic|外交の、如才ない|relating to relations between countries; tactful
+discern|見分ける、識別する|to notice or understand with effort
+discharge|放出する、退院させる|to release something or let someone leave
+discipline|規律、学問分野|control of behaviour; an area of study
+disclose|公開する、明らかにする|to make secret information known
+discreet|慎重な、口の堅い|careful not to attract attention or tell secrets
+discriminate|差別する、見分ける|to treat a group unfairly; to see a difference
+dismiss|退ける、解雇する|to refuse to consider; to remove from a job
+disorder|障害、混乱|an illness; a lack of order
+dispose|処分する（～ of）|to get rid of something (with 'of')
+dispute|論争、異議を唱える|an argument or disagreement
+disseminate|（情報を）広める|to spread information widely
+distort|ゆがめる|to change the shape or meaning of something
+distract|気を散らす|to take someone's attention away
+distribute|配る、分配する|to give or share out among people
+divert|そらす、迂回させる|to change the direction or purpose of something
+donate|寄付する|to give money or goods to help
+dormant|休眠中の|not active now but able to become active
+downturn|（景気の）下降|a fall in business activity
+drain|排出する、消耗させる|to make liquid flow away; to use up energy
+drought|干ばつ|a long period without rain
+dubious|疑わしい|probably not honest or true
+duplicate|複製する、重複の|to make an exact copy
+dwell|住む|to live in a place
+dwindle|徐々に減る|to become gradually smaller or fewer
+dynamic|活動的な、動的な|full of energy or always changing
+eccentric|風変わりな|strange or unusual in behaviour
+ecosystem|生態系|all living things in an area and their environment
+efficient|効率的な|working well without wasting time or energy
+elicit|（反応を）引き出す|to get a reaction or information from someone
+embark|乗り出す、乗船する|to start something new; to get on a ship
+embed|埋め込む|to fix firmly inside something
+emission|排出、排出物|gas or heat sent out into the air
+empathy|共感|the ability to understand another person's feelings
+emphasize|強調する|to give special importance to
+enact|（法律を）制定する|to make a law
+encounter|遭遇する|to meet or experience unexpectedly
+endanger|危険にさらす|to put someone or something at risk
+enforce|（法律を）施行する、強制する|to make people obey a law
+engage|従事する、引きつける|to take part in; to hold attention
+enrich|豊かにする|to improve by adding something
+enterprise|企業、事業|a business or a difficult project
+enthusiastic|熱心な|showing great interest and excitement
+entitle|資格を与える|to give someone the right to something
+epidemic|（病気の）流行|a disease spreading quickly among many people
+equity|公平、公正|fairness in how people are treated
+erupt|噴火する、勃発する|to explode with fire and lava; to start suddenly
+essence|本質|the most important quality of something
+esteem|尊敬、尊重する|respect and admiration
+estimate|見積もる、推定する|to guess the size or cost of something
+ethical|倫理的な|relating to what is morally right
+evacuate|避難させる|to move people away from danger
+evade|逃れる、回避する|to escape or avoid something
+evaporate|蒸発する|to change from liquid into gas
+evoke|（記憶・感情を）呼び起こす|to bring a memory or feeling to mind
+evolve|進化する、発展する|to develop gradually
+excavate|発掘する|to dig in the ground to find old things
+excessive|過度の|more than is reasonable
+exclusive|独占的な、排他的な|limited to one person or group
+execute|実行する、処刑する|to carry out a plan; to kill as a punishment
+exert|（力を）及ぼす|to use power or influence
+exotic|異国風の|unusual and from a distant place
+expedition|遠征、探検|an organized journey for a purpose
+expel|追放する、退学させる|to force someone to leave
+expenditure|支出|the amount of money spent
+expertise|専門知識|special skill or knowledge
+expire|期限が切れる|to come to the end of a valid period
+explicit|明白な、はっきりした|said clearly and directly
+expose|さらす、暴露する|to leave without protection; to reveal
+extinct|絶滅した|no longer existing as a species
+extract|抽出する、抜粋|to take out something; a short part of a text
+extravagant|ぜいたくな、度を越した|spending or costing too much
+fabricate|でっち上げる、製造する|to invent false information; to make
+fade|薄れる、色あせる|to slowly disappear or lose colour
+famine|飢饉|a serious lack of food in a region
+fatal|致命的な|causing death
+fatigue|疲労|extreme tiredness
+fertile|肥沃な|good for growing plants
+fierce|激しい、どう猛な|very strong or violent
+flaw|欠点、傷|a mistake or weakness in something
+flourish|繁栄する、茂る|to grow or develop well
+forecast|予測、予報する|to say what is likely to happen
+forge|（関係を）築く、偽造する|to build a relationship; to make a false copy
+formulate|（計画などを）練り上げる|to create a plan carefully
+fossil|化石|remains of an ancient animal or plant in rock
+fraction|わずかな部分、分数|a small part of something
+fraud|詐欺|the crime of getting money by lying
+friction|摩擦、不和|rubbing between surfaces; disagreement
+frugal|質素な、倹約な|careful not to spend too much
+fulfill|果たす、満たす|to do what is promised or needed
+futile|無駄な|having no chance of success
+gender|（社会的な）性別|the fact of being male or female in society
+generic|一般的な、包括的な|relating to a whole group; without a brand name
+genetic|遺伝子の|relating to genes
+genuine|本物の、心からの|real and sincere
+grant|与える、助成金|to give officially; money given for a purpose
+grasp|理解する、つかむ|to understand fully; to hold firmly
+gratitude|感謝|the feeling of being thankful
+greenhouse gas|温室効果ガス|a gas that traps heat around the earth
+habitat|生息地|the natural home of an animal or plant
+halt|停止する、停止させる|to stop
+harness|（自然の力を）利用する|to control and use natural power
+harsh|厳しい|severe or unkind
+haste|急ぐこと、性急|too much speed
+heritage|遺産|traditions and buildings passed down from the past
+hierarchy|階層制度|a system with people ranked by importance
+hospitality|親切なもてなし|friendly treatment of guests
+hostile|敵意のある|very unfriendly
+humid|湿気の多い|having warm, wet air
+humiliate|恥をかかせる|to make someone feel ashamed
+hygiene|衛生|keeping things clean to prevent disease
+illiterate|読み書きのできない|unable to read or write
+illuminate|照らす、解明する|to light up; to make clear
+illusion|幻想、錯覚|a false idea or appearance
+immense|巨大な、計り知れない|extremely large
+immune|免疫のある|protected from a disease
+impartial|公平な|not supporting one side over another
+impending|差し迫った、間近の|going to happen soon
+impetus|勢い、刺激|a force that helps something develop
+implicit|暗黙の|suggested but not said directly
+improvise|即興でする|to do something without preparation
+impulsive|衝動的な|acting without thinking first
+inadvertently|うっかり、不注意に|without intending to
+incidence|（病気などの）発生率|how often something happens
+inclined|～したい気がする、～の傾向がある|wanting or likely to do something
+incur|（損害・費用を）こうむる|to have to pay or suffer something
+indifferent|無関心な|not interested or caring
+indigenous|先住の、土着の|originally living in a place
+indulge|甘やかす、ふける|to allow yourself or others to enjoy something
+industrious|勤勉な|working hard
+infect|感染させる|to give a disease to someone
+inflation|インフレ、物価上昇|a general rise in prices
+inflict|（苦痛などを）与える|to make someone suffer something bad
+influx|流入|the arrival of large numbers of people or things
+infrastructure|インフラ、社会基盤|basic systems such as roads and power
+ingenious|独創的な、巧妙な|clever and original
+inhabitant|住民|a person or animal living in a place
+inherit|相続する、受け継ぐ|to receive from someone who has died
+initiative|主導権、新しい取り組み|a new plan; the ability to act first
+inject|注射する、注入する|to put liquid into the body with a needle
+innate|生まれつきの|that you are born with
+insight|洞察|a deep understanding of something
+inspect|検査する、視察する|to examine carefully
+instinct|本能|natural behaviour that is not learned
+insulate|断熱する、絶縁する|to cover to stop heat or electricity escaping
+intact|損なわれていない|complete and not damaged
+intelligible|理解できる|able to be understood
+intense|激しい、強烈な|very strong or serious
+interact|交流する、相互に作用する|to communicate with or affect each other
+interfere|干渉する、妨げる|to get involved where you are not wanted
+interpret|解釈する、通訳する|to explain the meaning; to translate speech
+intimidate|脅す、おじけづかせる|to frighten someone
+intricate|複雑な、入り組んだ|having many small detailed parts
+intrigue|興味をそそる|to make someone very interested
+intuition|直感|understanding without conscious reasoning
+invade|侵略する、侵害する|to enter by force
+irrigation|かんがい|supplying water to land for crops
+isolate|孤立させる、隔離する|to separate from others
+jeopardize|危険にさらす、危うくする|to put something at risk
+keen|熱心な、鋭い|very interested; sharp
+landfill|ごみ埋立地|a place where waste is buried
+landmark|目印となる建物、画期的な出来事|an easily recognized building; an important event
+launch|開始する、発売する、打ち上げる|to start something or send into the sky
+lenient|寛大な、甘い|not strict in punishing
+lethal|致死の|able to cause death
+liable|責任がある、～しがちな|legally responsible; likely to do something
+liberate|解放する|to set free
+likelihood|可能性|the chance of something happening
+literacy|読み書きの能力|the ability to read and write
+livestock|家畜|farm animals
+longevity|長寿、寿命|long life
+lure|誘惑する、おびき寄せる|to attract someone with a promise
+magnitude|規模、大きさ|the great size or importance of something
+mainstream|主流|ideas accepted by most people
+malfunction|故障する、機能不全|to fail to work properly
+malnutrition|栄養失調|poor health from a lack of good food
+mammal|哺乳類|an animal that feeds its babies milk
+maternal|母の、母方の|relating to a mother
+meticulous|細部まで気を配る|very careful about details
+migrate|移住する、（鳥などが）渡る|to move from one place to another
+minimize|最小限にする|to make as small as possible
+minister|大臣|the head of a government department
+moderate|適度な、穏健な|not extreme
+monopoly|独占|complete control of a market
+morale|士気|the confidence and spirit of a group
+mortality|死亡率、死すべき運命|the number of deaths in a group
+motive|動機|a reason for doing something
+mundane|平凡な、日常の|ordinary and not interesting
+municipal|市の、地方自治体の|relating to a town or city government
+mutual|相互の|felt or done by two people equally
+myth|神話、作り話|an old story; a false belief
+negligent|怠慢な、不注意な|not careful enough
+negligible|取るに足りない|too small to matter
+negotiate|交渉する|to discuss in order to reach agreement
+neutral|中立の|not supporting either side
+norm|規範、標準|what is usual or accepted
+nurture|育てる、はぐくむ|to care for while growing
+nutrient|栄養素|a substance needed to live and grow
+obesity|肥満|the condition of being very overweight
+objective|客観的な、目標|based on facts; an aim
+obligation|義務|something you must do
+obscure|不明瞭な、無名の|not clear; not well known
+obsess|（考えが）取りつく|to fill someone's mind completely
+obstruct|ふさぐ、妨害する|to block or prevent movement
+occupation|職業、占領|a job; control of a place by an army
+omit|省略する、除外する|to leave out
+optimistic|楽観的な|believing good things will happen
+orbit|軌道、周回する|the curved path around a planet
+ordeal|つらい体験、試練|a very difficult experience
+originate|起源がある、始まる|to begin in a place or situation
+outcome|結果|the final result of something
+outrage|激怒、憤慨|great anger and shock
+outweigh|～より重要である、上回る|to be more important than
+overwhelming|圧倒的な|very great in number or effect
+pandemic|（病気の）世界的流行|a disease that spreads over the whole world
+paralyze|まひさせる|to make unable to move or work
+partial|部分的な、不公平な|not complete; favouring one side
+participate|参加する|to take part
+patent|特許|the legal right to make or sell an invention
+pathetic|哀れな、情けない|making you feel pity; very poor
+peculiar|奇妙な、特有の|strange; belonging to one thing only
+pedestrian|歩行者|a person walking in the street
+penalty|罰、罰金|a punishment for breaking a rule
+penetrate|貫通する、浸透する|to go into or through
+perish|死ぬ、滅びる|to die or be destroyed
+permanent|永久的な|lasting for ever
+persecute|迫害する|to treat cruelly because of beliefs
+persuade|説得する|to make someone agree by giving reasons
+pessimistic|悲観的な|expecting bad things to happen
+pesticide|殺虫剤、農薬|a chemical that kills insects
+phenomenon|現象|something that happens and can be observed
+pledge|誓う、公約|a serious promise
+poll|世論調査、投票|a survey of people's opinions
+pollutant|汚染物質|a substance that makes air or water dirty
+portable|持ち運びできる|easy to carry
+portray|描く、表現する|to describe or show in a certain way
+possess|所有する|to have or own
+postpone|延期する|to arrange for a later time
+potential|潜在的な、可能性|possible in the future
+poverty|貧困|the state of being poor
+pragmatic|実用的な、現実的な|dealing with problems in a practical way
+precaution|予防措置、用心|something done to prevent danger
+precious|貴重な|very valuable
+precise|正確な、精密な|exact
+predecessor|前任者|the person who had a job before
+prejudice|偏見|an unfair opinion formed without knowledge
+premature|時期尚早の、早産の|happening too early
+prescribe|処方する、規定する|to order a medicine; to set a rule
+preserve|保存する、保護する|to keep in good condition
+prestigious|名声のある|respected and admired
+prevalent|広く行き渡った|common in a place or time
+privilege|特権|a special right for one person or group
+probe|調査する、探査機|to investigate closely
+procedure|手順、手続き|the usual way of doing something
+proficient|熟達した|very skilled through practice
+profound|深い、重大な|very great or deep
+proliferate|急増する、増殖する|to increase rapidly in number
+prolong|長引かせる、延長する|to make last longer
+prone|～しがちな、うつ伏せの|likely to suffer or do something
+propel|推進する|to push forward
+proportion|割合、比率|a part compared with the whole
+prosecute|起訴する|to officially charge with a crime
+prospect|見込み、展望|the possibility of something happening
+prototype|試作品、原型|the first model of a new design
+proximity|近いこと、近接|nearness
+publicize|公表する、宣伝する|to make widely known
+punctual|時間を守る|arriving at the right time
+pursuit|追求、追跡|the act of trying to get something
+quarantine|隔離、検疫|a time kept apart to stop disease
+quota|割当量、定員|a fixed amount allowed or required
+rational|合理的な、理性的な|based on reason
+raw material|原材料|a basic substance used to make things
+rebellion|反乱、反抗|fighting against people in power
+recession|景気後退|a time when the economy shrinks
+recipient|受取人|a person who receives something
+reckless|無謀な|not caring about danger
+recruit|（人を）採用する、募集する|to find new people to join
+redundant|余分な、冗長な|not needed because there is more than enough
+refine|精製する、磨きをかける|to make pure; to improve
+refugee|難民|a person who escapes from their country
+refute|論破する、反ばくする|to prove wrong
+regulate|規制する、調整する|to control with rules
+rehabilitation|リハビリ、社会復帰|helping someone return to normal life
+reimburse|払い戻す|to pay back money spent
+relevant|関連のある|connected with the subject
+relinquish|手放す、放棄する|to give up a right or power
+reluctance|気が進まないこと|unwillingness to do something
+remnant|残り、名残|a small part that is left
+remote|遠く離れた|far away from towns
+renewable|再生可能な|able to be replaced naturally
+renovate|改修する|to repair and make like new
+repeal|（法律を）廃止する|to officially end a law
+replenish|補充する|to fill up again
+replicate|再現する、複製する|to do or make again in the same way
+reproduce|繁殖する、複製する|to have young; to make a copy
+resent|憤慨する、恨む|to feel angry about unfair treatment
+reside|居住する|to live in a place
+residue|残留物|a small amount left behind
+resign|辞職する|to leave a job officially
+resort|（手段に）訴える、行楽地|to use as a last choice; a holiday place
+restrain|抑える、制止する|to hold back
+restrict|制限する|to limit
+resume|再開する|to start again after stopping
+retaliate|報復する|to do something bad in return
+reveal|明らかにする|to make known
+reverse|逆にする、覆す|to change to the opposite
+revise|改訂する、見直す|to change and improve
+revive|復活させる、よみがえる|to bring back to life or use
+rural|田舎の|relating to the countryside
+sanction|制裁、認可|an official punishment or permission
+sanitation|公衆衛生、下水設備|systems for keeping places clean
+scarce|乏しい、不足した|not enough
+sceptical|懐疑的な|doubting that something is true
+secluded|人里離れた|quiet and away from people
+sedentary|座りがちな|involving a lot of sitting
+segregate|隔離する、分離する|to keep groups apart
+sensible|分別のある|showing good judgment
+sequence|順序、連続|the order in which things happen
+severe|深刻な、厳しい|very bad or strict
+shortage|不足|a lack of something needed
+shrink|縮む、減少する|to become smaller
+simulate|模擬実験する、まねる|to copy real conditions
+simultaneous|同時の|happening at the same time
+skyrocket|急上昇する|to rise very quickly
+sluggish|動きの鈍い、不振な|moving slowly
+soar|急上昇する、舞い上がる|to rise quickly; to fly high
+solemn|厳粛な、まじめな|serious
+solitary|孤独な、単独の|alone
+soothe|なだめる、和らげる|to make calm or less painful
+sparse|まばらな|small in number and spread out
+species|（生物の）種|a group of similar animals or plants
+specimen|標本、見本|a sample for study
+spontaneous|自発的な、自然に起こる|happening without planning
+stabilize|安定させる|to make steady
+staple|主要な、主食|basic and important, especially food
+startle|びっくりさせる|to surprise suddenly
+steadfast|しっかりした、不動の|firm and not changing
+stem|（～から）生じる、茎|to come from; the main part of a plant
+sterile|無菌の、不毛の|completely clean; not able to produce young
+stimulate|刺激する|to make more active
+stipulate|規定する|to state as a condition
+strenuous|激しい、骨の折れる|needing great effort
+strive|努力する|to try very hard
+subjective|主観的な|based on personal opinion
+submit|提出する、服従する|to hand in; to accept control
+subordinate|部下、下位の|a person of lower rank
+subsidy|補助金|money paid by a government to help
+substitute|代用する、代わりの人・もの|to use instead of another
+subtle|微妙な|not obvious
+suburb|郊外|an area outside the centre of a city
+succumb|屈する|to fail to resist
+summon|呼び出す、召喚する|to order someone to come
+superficial|表面的な|only on the surface
+surpass|上回る、しのぐ|to do better than
+surplus|余剰、黒字|an amount more than needed
+surveillance|監視|careful watching of a person or place
+susceptible|影響を受けやすい|easily affected
+suspend|一時停止する、つるす|to stop for a time; to hang
+symptom|症状、兆候|a sign of illness
+synthetic|合成の、人工の|made by combining chemicals
+tackle|（問題に）取り組む|to try to deal with
+temporary|一時的な|lasting for a short time
+terminate|終わらせる、終了する|to bring to an end
+terrain|地形、地域|land of a particular type
+testify|証言する|to speak as a witness in court
+thorough|徹底的な|complete and careful
+threshold|境界、出発点|the level at which something starts
+toxic|有毒な|poisonous
+trait|特性、特徴|a quality in a person's character
+transform|変形させる、一変させる|to change completely
+transition|移行、変遷|change from one state to another
+transmit|伝える、送信する、（病気を）うつす|to send or pass on
+transparent|透明な、明白な|clear enough to see through
+transplant|移植する、移植|to move an organ or plant to another place
+tremendous|途方もない、ものすごい|very great
+trivial|ささいな|not important
+tuition|授業料、授業|money paid for teaching
+turmoil|混乱、騒ぎ|great confusion
+ubiquitous|至る所にある|found everywhere
+undergo|経験する、（治療などを）受ける|to experience something
+underlying|根底にある|real but not obvious
+underestimate|過小評価する|to think less than the truth
+undertake|引き受ける、着手する|to agree to do or begin
+unanimous|満場一致の|agreed by everyone
+unify|統一する|to join into one
+urban|都市の|relating to a city
+urge|強く促す、衝動|to advise strongly; a strong wish
+vaccinate|予防接種をする|to protect against disease with an injection
+vague|漠然とした|not clear
+valid|有効な、妥当な|legally acceptable; based on good reasons
+vanish|消える|to disappear suddenly
+verdict|評決、判断|a decision made in court
+verify|確かめる、検証する|to check that something is true
+versatile|多才な、用途の広い|having many skills or uses
+vicinity|近所、付近|the area around a place
+vigorous|精力的な、活発な|full of energy
+violate|違反する、侵害する|to break a law or right
+virtually|ほとんど、事実上|almost
+vital|極めて重要な、生命の|necessary for life or success
+vivid|鮮明な|very clear and bright
+volatile|不安定な、揮発性の|likely to change suddenly
+voluntary|自発的な、無償の|done by choice
+wage|賃金|money paid for work
+warrant|正当化する、令状|to make seem right; a legal document
+wary|用心深い、警戒して|careful because of possible danger
+wither|しおれる、衰える|to dry up and die
+withdraw|撤退する、引き出す|to move back; to take money out
+withhold|差し控える、与えない|to refuse to give
+withstand|耐える、持ちこたえる|to resist without damage`.split('\n').map((l,i)=>{const[w,j,d]=l.split('|');return{id:'w'+i,w,j,d}});
+
+const P=`account for|～を説明する、～の割合を占める
+take ~ into account|～を考慮に入れる
+attribute ~ to ~|～を～のせいにする
+be bound to|きっと～する
+break down|故障する、分解する
+bring about|引き起こす
+call off|中止する
+carry out|実行する
+come up with|思いつく
+cope with|うまく対処する
+cut back on|～を減らす
+deal with|～に対処する、扱う
+do away with|～を廃止する
+fall short of|～に達しない
+figure out|理解する、解決する
+get rid of|～を取り除く
+give in|屈する
+hand in|提出する
+in terms of|～の観点から
+keep up with|～に遅れずについていく
+lay off|一時解雇する
+look into|調査する
+make up for|～の埋め合わせをする
+on behalf of|～を代表して
+phase out|段階的に廃止する
+put off|延期する
+put up with|～を我慢する
+rule out|除外する
+run out of|～を使い果たす
+set out|出発する、着手する
+stand for|～を表す
+take over|引き継ぐ、乗っ取る
+turn down|断る
+turn out|～だと判明する
+wear out|すり減る、疲れさせる
+in the long run|長い目で見れば
+at the expense of|～を犠牲にして
+by no means|決して～ない
+contrary to|～に反して
+in light of|～を考慮して
+in accordance with|～に従って
+on the verge of|今にも～しそうで
+with regard to|～に関して
+give rise to|～を生じさせる
+come to terms with|～を受け入れる
+keep track of|～の経過を追う
+make sense of|～を理解する
+play a role in|～で役割を果たす
+pay off|報われる、完済する
+back up|支持する、裏づける
+bring up|育てる、（話題を）持ち出す
+catch up on|～の遅れを取り戻す
+drop out|中退する、脱落する
+hold back|抑える、ためらう
+live up to|（期待に）応える
+look down on|～を見下す
+narrow down|絞り込む
+run into|偶然出会う、（問題に）ぶつかる
+sort out|解決する、整理する
+step down|辞任する
+stick to|～を守る、固執する
+take advantage of|～を利用する
+think over|よく考える
+end up|結局～になる
+come across|偶然見つける
+be prone to|～しがちである
+be subject to|～を受けやすい、～の対象である
+in vain|無駄に
+at stake|危険にさらされて
+as a result of|～の結果として
+in contrast to|～とは対照的に
+regardless of|～にかかわらず
+owing to|～のために、～のせいで
+on the whole|全体として
+for the sake of|～のために
+abide by|（規則など）に従う
+add up to|合計～になる
+as opposed to|～とは対照的に、～ではなく
+as to|～に関して
+at odds with|～と対立して、食い違って
+at random|無作為に
+back down|引き下がる、撤回する
+be composed of|～から成る
+be entitled to|～の権利・資格がある
+be fed up with|～にうんざりしている
+be on the rise|増加している
+be reluctant to|～したがらない
+be supposed to|～することになっている
+bear in mind|心に留めておく
+boil down to|結局～ということになる
+break out|（戦争・火事などが）突然起こる
+break up|解散する、別れる
+brush up on|～を磨き直す、復習する
+by and large|概して
+by virtue of|～のおかげで、～の理由で
+carry on|続ける
+catch on|流行する、理解する
+come down with|（病気に）かかる
+come into effect|（法律などが）発効する
+come up against|（困難）に直面する
+count on|～を頼りにする
+crack down on|～を厳しく取り締まる
+cut off|切り離す、中断する
+die out|絶滅する
+draw on|（知識・経験など）を活用する
+draw up|（文書・計画）を作成する
+dwell on|～をくよくよ考える
+fall apart|ばらばらになる、崩壊する
+fall behind|遅れる、後れを取る
+fall through|（計画が）失敗に終わる
+for good|永久に
+get across|（考えを）わからせる、伝える
+get over|～を乗り越える、回復する
+give away|ただであげる、（秘密を）漏らす
+go through|～を経験する、詳しく調べる
+hand down|（伝統などを）伝える
+hand over|引き渡す
+hang on to|～を手放さない
+have nothing to do with|～と関係がない
+hit on|～を思いつく
+hold on to|～にしがみつく、～を持ち続ける
+if anything|どちらかといえば
+in favor of|～に賛成して
+in place of|～の代わりに
+in response to|～に応えて
+in the wake of|～の結果として、～に続いて
+iron out|（問題を）解決する、取り除く
+jump to conclusions|早合点する
+keep ~ in check|～を抑える
+lead to|～につながる、～を引き起こす
+leave out|省く、除外する
+let down|失望させる
+look forward to|～を楽しみに待つ
+look up to|～を尊敬する
+make do with|～で間に合わせる
+not to mention|～は言うまでもなく
+on the contrary|それどころか、逆に
+on the grounds of|～という理由で
+opt for|～を選ぶ
+pass away|亡くなる
+pass down|（後の世代に）伝える
+pile up|積み重なる、たまる
+point out|指摘する
+prior to|～より前に
+pull off|うまくやり遂げる
+pull through|（病気・困難を）切り抜ける
+put forward|（意見・案を）提出する
+resort to|（よくない手段）に頼る
+root out|根絶する
+settle for|（不満ながら）～で我慢する
+single out|（一人・一つだけを）選び出す
+speak out|はっきり意見を言う
+stand out|目立つ
+stem from|～から生じる
+take on|引き受ける、雇う
+take up|（趣味などを）始める、（場所・時間を）取る
+tear down|取り壊す
+to some extent|ある程度は
+touch on|（話題）に軽く触れる
+turn in|提出する
+under way|進行中で
+wind up|結局～になる、終える
+wipe out|全滅させる、一掃する
+with respect to|～に関して
+work out|うまくいく、（解決策を）考え出す`.split('\n').map((l,i)=>{const[w,j]=l.split('|');return{id:'p'+i,w,j}});
+
+const MODES=[
+ {k:'ej',t:'English → Japanese',src:'w'},
+ {k:'ee',t:'English definition',src:'w'},
+ {k:'ty',t:'Typing',src:'w'},
+ {k:'je',t:'Japanese → English (type)',src:'w'},
+ {k:'pej',t:'Phrases: English → Japanese',src:'p'},
+ {k:'pje',t:'Phrases: Japanese → English',src:'p'}];
+const SZ=20;
+const KEY='vocab-ka-v1';
+let db={};try{db=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+{const o={};for(const k in db){const v=db[k];if(v&&v.known&&k.length>1){if(k[0]==='K'||k[0]==='A')o[k[0]]=v}else o[k]=v}delete o.u;db=o;save()}
+// The learner is chosen again every time the page opens, and after 30 minutes away, so that records never mix.
+let st={u:null,m:db.m||'ej',set:'0',weak:false,skip:true,i:0,order:null};
+const $=i=>document.getElementById(i);
+const me=()=>st.u?(db[st.u]??={known:{},weak:{}}):{known:{},weak:{}};
+const mode=()=>MODES.find(x=>x.k===st.m);
+const all=()=>mode().src==='w'?W:P;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function list(){
+ let a=all();
+ if(st.set!=='all'){const n=+st.set;a=a.slice(n*SZ,n*SZ+SZ)}
+ if(st.weak)a=a.filter(x=>me().weak[x.id]);else if(st.skip)a=a.filter(x=>!me().known[x.id]);
+ if(st.order){const m=new Map(a.map(x=>[x.id,x]));a=st.order.map(id=>m.get(id)).filter(Boolean)}
+ return a;
+}
+function fillSets(){
+ const n=Math.ceil(all().length/SZ);
+ $('set').innerHTML=Array.from({length:n},(_,i)=>`<option value="${i}">Set ${i+1} (${i*SZ+1}–${Math.min(i*SZ+SZ,all().length)})</option>`).join('')+'<option value="all">All</option>';
+ if(st.set!=='all'&&+st.set>=n)st.set='0';
+ $('set').value=st.set;
+}
+function norm(s){return s.toLowerCase().replace(/[~～]/g,' ').replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim()}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/~/g,'something'));u.lang='en-GB';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+const parts=j=>j.replace(/（[^）]*）/g,'').split('、').map(t=>t.replace(/^～[をにはがと]?/,'').trim()).filter(Boolean);
+function rivals(x){const p=parts(x.j);return all().filter(y=>y!==x&&parts(y.j).some(t=>p.includes(t)))}
+const cue=x=>norm(x.w).split(' ').map(t=>t[0]+'＿'.repeat(Math.min(t.length-1,3))).join(' ')+` (${norm(x.w).replace(/ /g,'').length} letters)`;
+let shown=false;
+function render(){
+ document.querySelectorAll('#who button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===st.u));
+ document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.m));
+ const a=list(),c=$('card');shown=false;
+ if(!st.u){shown=true;$('pos').textContent=$('known').textContent='';$('pbar').style.width='0';c.innerHTML='<p class="pick">Who is studying?</p><div class="big"><button data-u="K">K</button><button data-u="A">A</button></div>';return}
+ const k=me().known,base=st.set==='all'?all():all().slice(+st.set*SZ,+st.set*SZ+SZ);
+ const kn=base.filter(x=>k[x.id]).length;
+ $('known').textContent=`Got it ${kn}/${base.length}`;
+ if(!a.length){c.innerHTML=`<p class="empty">${st.weak?'No "Not yet" words yet.':'You got every word in this set! Choose the next set, or untick Skip to review.'}</p>`;$('pos').textContent='';$('pbar').style.width='0';return}
+ if(st.i>=a.length)st.i=0;
+ const x=a[st.i],m=st.m;
+ $('pos').textContent=`${st.i+1} / ${a.length}`;
+ $('pbar').style.width=((st.i+1)/a.length*100)+'%';
+ const jaFront=m==='je'||m==='pje';
+ const typing=m==='ty'||m==='je'||m==='pje';
+ const hint={ej:'Think of the meaning, then tap "Show answer"',ee:'Think of the meaning in English, then tap "Show answer"',ty:'Type the word and press Enter. Think of the meaning, then tap "Show answer"',je:'Type the English and press Enter',pej:'Think of the meaning, then tap "Show answer"',pje:'Type the English and press Enter (no need to type the ～ part)'}[m];
+ c.innerHTML=`<div class="q ${jaFront?'ja':''} ${mode().src==='p'&&!jaFront?'ph':''}">${esc(jaFront?x.j:x.w)}</div>
+ <p class="hint">${hint}${jaFront&&rivals(x).length?'<br>Hint: '+esc(cue(x)):''}</p>
+ ${typing?`<input class="ty" id="ty" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${m==='ty'?esc(x.w):'Type in English'}">`:''}
+ <div class="ans ${m==='ee'?'def':''}" id="ans"></div>
+ <div class="btns" id="btns">
+  ${jaFront?'':'<button class="b-sub" id="say">Listen</button>'}
+  <button class="b-main" id="rev">Show answer</button>
+ </div>`;
+ const t=$('ty');if(t){t.focus({preventScroll:true});t.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}})}
+ $('rev').onclick=reveal;
+ if($('say'))$('say').onclick=()=>speak(x.w);
+}
+function check(){
+ const a=list(),x=a[st.i],t=$('ty');if(!t)return;
+ const ok=norm(t.value)===norm(x.w)||(st.m!=='ty'&&rivals(x).some(y=>cue(y)===cue(x)&&norm(y.w)===norm(t.value)));
+ t.classList.toggle('ok',ok);t.classList.toggle('ng',!ok);
+ if(st.m==='ty'){if(ok)reveal();else{$('ans').className='ans ng';$('ans').textContent='Wrong spelling. Try again'}return}
+ if(!ok&&rivals(x).some(y=>norm(y.w)===norm(t.value))){t.classList.remove('ng');$('ans').className='ans';$('ans').textContent='That word has the same meaning. Which word matches the hint?';return}
+ reveal(ok);
+}
+function reveal(ok){
+ if(shown)return;shown=true;
+ const x=list()[st.i],m=st.m,an=$('ans');
+ if(m==='ej'||m==='pej'||m==='ty'){an.className='ans';an.textContent=x.j}
+ else if(m==='ee'){an.className='ans def';an.textContent=x.d}
+ else{const t=$('ty'),r=ok===true||(t&&norm(t.value)===norm(x.w));an.className='ans '+(r?'ok':'ng');an.textContent=(r?'Correct: ':'Answer: ')+x.w;speak(x.w)}
+ $('btns').innerHTML=`${(m==='je'||m==='pje')?'':'<button class="b-sub" id="say">Listen</button>'}<button class="b-ng" id="ng">Not yet</button><button class="b-ok" id="okb">Got it</button>`;
+ if($('say'))$('say').onclick=()=>speak(x.w);
+ $('ng').onclick=()=>mark(false);$('okb').onclick=()=>mark(true);
+}
+function mark(ok){
+ const x=list()[st.i],u=me();
+ window.appLog&&window.appLog(st.u,mode().t,ok,undefined,x.w,st.m,st.set);
+ if(ok){u.known[x.id]=1;delete u.weak[x.id]}else{u.weak[x.id]=1;delete u.known[x.id]}
+ save();
+ const len=list().length;
+ if(!((st.weak||st.skip)&&ok))st.i=(st.i+1)%Math.max(len,1);
+ render();
+}
+$('modes').innerHTML=MODES.map(x=>`<button data-k="${x.k}">${x.t}</button>`).join('');
+$('modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;const was=mode().src;st.m=b.dataset.k;db.m=st.m;save();st.i=0;st.order=null;if(mode().src!==was)fillSets();render()};
+const pick=e=>{const b=e.target.closest('button[data-u]');if(!b)return;if(st.u!==b.dataset.u)st.i=0;st.u=b.dataset.u;render()};
+$('who').onclick=pick;$('card').addEventListener('click',pick);
+let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>18e5){st.u=null;render()}});
+$('set').onchange=e=>{st.set=e.target.value;st.i=0;st.order=null;render()};
+$('weak').onchange=e=>{st.weak=e.target.checked;st.i=0;render()};
+$('skipk').onchange=e=>{st.skip=e.target.checked;st.i=0;render()};
+$('shuf').onclick=()=>{st.order=null;const ids=list().map(x=>x.id);for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}st.order=ids;st.i=0;render()};
+$('prev').onclick=()=>{const n=list().length;if(n){st.i=(st.i-1+n)%n;render()}};
+$('next').onclick=()=>{const n=list().length;if(n){st.i=(st.i+1)%n;render()}};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')$('next').click();else if(e.key==='ArrowLeft')$('prev').click();else if(e.key===' '){e.preventDefault();if(!shown)reveal()}});
+const start=d=>{if(d&&d.m){Object.assign(st,d);}fillSets();$('weak').checked=st.weak;render()};
+window.claude?.hot?.snapshot(()=>({u:st.u,m:st.m,set:st.set,weak:st.weak,i:st.i,order:st.order}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<style>
+#lgB{position:fixed;right:12px;bottom:12px;z-index:50;border:0;border-radius:20px;padding:0 16px;min-height:44px;font:600 14px system-ui,sans-serif;background:#1c1a10;color:#ffd84d;cursor:pointer}
+#lgD{position:fixed;left:12px;right:12px;bottom:64px;max-width:420px;margin-left:auto;z-index:51;background:#fff;color:#111;border-radius:14px;padding:14px;box-shadow:0 6px 30px #0005;font:14px/1.5 system-ui,sans-serif;display:none}
+#lgD pre{white-space:pre-wrap;margin:0 0 10px;font:13px/1.5 ui-monospace,monospace}
+#lgD button{min-height:40px;border:0;border-radius:10px;padding:0 14px;margin-right:6px;cursor:pointer;background:#1c1a10;color:#ffd84d}
+</style>
+<button id="lgB" type="button">Today</button>
+<div id="lgD" role="dialog" aria-label="Today's record"><pre id="lgT"></pre><button id="lgW" type="button">This week</button><a id="lgS" target="_blank" rel="noopener" style="display:none;min-height:40px;line-height:40px;border-radius:10px;padding:0 14px;margin:0 6px 6px 0;background:#d3322a;color:#fff;text-decoration:none">Send to LINE</a><button id="lgC" type="button">Copy</button><button id="lgX" type="button">Close</button></div>
+<script>
+{
+const APP='Vocabulary';
+const p2=n=>String(n).padStart(2,'0');
+const day=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const hm=()=>{const d=new Date();return p2(d.getHours())+':'+p2(d.getMinutes())};
+const dAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const MN={ej:'Eng->Jpn',ee:'Eng definition',ty:'Typing',je:'Jpn->Eng',pej:'Phrase Eng->Jpn',pje:'Phrase Jpn->Eng'};
+function week(){const from=dAgo(6),to=day(),rows=Object.values(S).filter(r=>r.date>=from&&r.date<=to);
+ if(!rows.length)return APP+' weekly '+from+' to '+to+'\nNothing this week.';
+ const by={};rows.forEach(r=>{(by[r.user]||(by[r.user]=[])).push(r)});
+ return Object.entries(by).map(([u,rs])=>{const days=[...new Set(rs.map(r=>r.date))].sort(),W={},M={},Sx={};let tot=0,ok=0,ng=0,sec=0;
+  rs.forEach(r=>{tot+=r.total;ok+=r.ok;ng+=r.ng;sec+=r.seconds;Object.entries(r.words||{}).forEach(([k,v])=>{const e=W[k]||(W[k]=[0,0]);e[0]+=v[0];e[1]+=v[1];const m=k.split('|').pop(),f=M[m]||(M[m]=[0,0]);f[0]+=v[0];f[1]+=v[1]});Object.entries(r.sets||{}).forEach(([k,v])=>{Sx[k]=(Sx[k]||0)+v})});
+  const miss=Object.entries(W).filter(([k,v])=>v[1]>0).sort((a,b)=>b[1][1]-a[1][1]||a[1][0]-b[1][0]).slice(0,60);
+  return 'VOCAB WEEKLY '+u+' '+from+' to '+to+'\nDays: '+days.length+' ('+days.map(d=>d.slice(5)).join(', ')+'), about '+Math.max(1,Math.round(sec/60))+' min\nItems: '+tot+' (Got it '+ok+' / Not yet '+ng+')\nBy mode:\n'+Object.entries(M).map(([m,v])=>'- '+(MN[m]||m)+': '+v[0]+'/'+(v[0]+v[1])).join('\n')+'\nSets: '+Object.entries(Sx).map(([k,v])=>{const[m,s]=k.split(':');return (MN[m]||m)+' '+(s==='all'?'All':'Set '+(+s+1))+' x'+v}).join(', ')+'\nNot yet words (word | mode | not yet / got it):\n'+(miss.length?miss.map(([k,v])=>{const p=k.split('|'),m=p.pop();return p.join('|')+' | '+(MN[m]||m)+' | '+v[1]+'/'+v[0]}).join('\n'):'none')}).join('\n\n')}
+let dev='x';try{dev=localStorage.getItem('lg-dev')||Math.random().toString(36).slice(2,8);localStorage.setItem('lg-dev',dev)}catch(e){}
+const K='lg-'+APP;
+let S={};try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+{const o={};for(const k in S){const r=S[k],u=String(r.user||'')[0];if(u!=='K'&&u!=='A')continue;r.user=u;o[r.date+'_'+u+'_'+r.dev]=r}S=o;save()}
+let dbP=null;
+const busy={},again={},tm={};
+async function push(id){
+ if(busy[id]){again[id]=1;return}busy[id]=1;
+ try{const db=dbP&&await dbP;if(db&&S[id])await db.doc('logs/'+id).set(JSON.parse(JSON.stringify(S[id])))}catch(e){}
+ busy[id]=0;if(again[id]){again[id]=0;push(id)}
+}
+window.appLog=function(user,kind,ok,count,word,mk,set){
+ const date=day(),u=user==='A'?'A':'K',id=date+'_'+u+'_'+dev,now=Date.now();
+ const keep=dAgo(13);for(const k in S)if(!S[k].date||S[k].date<keep)delete S[k];
+ const r=S[id]||(S[id]={app:APP,user:u,date,dev,first:hm(),last:hm(),seconds:0,total:0,ok:0,ng:0,kinds:{},t:now});
+ const gap=(now-r.t)/1000;if(gap>0&&gap<90)r.seconds+=Math.round(gap);
+ r.t=now;r.last=hm();if(count!==false)r.total++;if(ok===true)r.ok++;if(ok===false)r.ng++;
+ r.kinds[kind]=(r.kinds[kind]||0)+1;
+ if(word){const wk=String(word).slice(0,60)+'|'+mk;const w=(r.words||(r.words={}));const e=w[wk]||(w[wk]=[0,0]);e[ok?0:1]++;if(set!==undefined){const s=(r.sets||(r.sets={}));s[mk+':'+set]=(s[mk+':'+set]||0)+1}}
+ save();clearTimeout(tm[id]);tm[id]=setTimeout(()=>push(id),2000);
+};
+const $=i=>document.getElementById(i);
+function text(){const date=day(),rows=Object.values(S).filter(r=>r.date===date);
+ if(!rows.length)return APP+' '+date+'\nNothing yet today.';
+ return rows.map(r=>APP+' '+r.date+' '+r.user+'\n'+r.first+'–'+r.last+', about '+Math.max(1,Math.round(r.seconds/60))+' min\nItems: '+r.total+(r.ok||r.ng?' (Got it '+r.ok+' / Not yet '+r.ng+')':'')+'\n'+Object.entries(r.kinds).map(([k,v])=>'- '+k+': '+v).join('\n')).join('\n\n')}
+$('lgB').onclick=()=>{const d=$('lgD');if(d.style.display==='block'){d.style.display='none';return}$('lgT').textContent=text();$('lgS').style.display='none';d.style.display='block'};
+$('lgX').onclick=()=>{$('lgD').style.display='none'};
+$('lgW').onclick=()=>{const w=week();$('lgT').textContent=w;$('lgC').textContent='Copy';const a=$('lgS');a.href='https://line.me/R/share?text='+encodeURIComponent(w);a.style.display=w.startsWith('VOCAB WEEKLY')?'inline-block':'none'};
+$('lgC').onclick=()=>{try{navigator.clipboard.writeText($('lgT').textContent).then(()=>{$('lgC').textContent='Copied'},()=>{})}catch(e){}};
+}
+</script>
+</body>
+</html>

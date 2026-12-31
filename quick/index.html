@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quick Answer Trainer</title>
+<meta name="claude:search" content="A speaking drill for junior high school students learning English. An easy question about daily life appears, a short countdown runs, and the learner answers out loud before the next question comes. Questions come in English or in Japanese, each answered in its own language, at three levels: everyday, opinion, and give reasons. After each round the learner marks questions that were hard, and a weekly summary can be shared.">
+<link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="robots" content="noindex">
+<script src="test.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd84d,#1c1a10);--card:light-dark(#fffdf4,#2a2718);--ink:light-dark(#1c1a10,#fff6d6);--mute:light-dark(#5d5530,#bfb58c);--line:light-dark(#1c1a10,#6d6540);--go:light-dark(#d3322a,#ff7a6b);--on:light-dark(#fff,#2a0b07);--bar:light-dark(#1f6f8b,#7fd0ea)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif;overflow-x:clip}
+main{max-width:640px;margin:0 auto;padding:18px 16px 40px}
+h1{font-weight:800;font-size:34px;line-height:1.05;margin:4px 0 8px}h2{font-size:18px;margin:22px 0 8px}
+button,select,a.b{font:inherit;color:inherit}button,a.b{min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 18px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.go{background:var(--go);border-color:var(--go);color:var(--on)}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--bar);outline-offset:2px}
+.r{display:flex;flex-wrap:wrap;gap:8px}[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body><main>
+<section id="home">
+<a href="../" style="display:inline-block;margin:0 0 8px;color:inherit;min-height:32px">← Menu</a>
+<h1>Quick Answer Trainer</h1><p style="margin:0">A question appears. Answer out loud, in a full sentence, before the time runs out.</p>
+<button type="button" id="rb" style="margin-top:12px">Weekly report</button>
+<style>.set{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}.set label{font-size:14px}.set select{width:100%;min-height:48px;font-size:16px;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:0 8px}#who button{min-width:90px;font-size:22px}#go{width:100%;font-size:20px;min-height:58px}</style>
+<h2>Who is practicing?</h2><div class="r" id="who"><button type="button" data-u="K">K</button><button type="button" data-u="A">A</button></div>
+<h2>Language</h2><div class="r" id="lg"><button type="button" data-g="en">English</button><button type="button" data-g="ja">日本語</button></div><p style="font-size:14px;color:var(--mute);margin:6px 0 0">English questions: answer in English. 日本語の質問には、日本語で答えます。</p>
+<h2>Level</h2><div class="r" id="lv"></div>
+<h2>Time</h2><div class="set"><label>Time to answer<select id="sec"><option value="5">5 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option><option value="15">15 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option></select></label><label>Questions<select id="num"><option>5</option><option selected>10</option><option>20</option></select></label></div>
+<button class="go" id="go" type="button">Start</button><p id="msg" role="status" style="min-height:1.5em;margin:6px 0 0"></p>
+<p style="font-size:14px;color:var(--mute);margin-top:18px">Your record is kept only in this phone's browser, for 14 days. Send it once a week. Always open the app from the same Home Screen icon.</p>
+</section>
+<section id="rep" hidden>
+<style>#rt{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;margin:0 0 14px}</style>
+<h1>Weekly report</h1><h2>Whose report?</h2><div class="r" id="rw"><button type="button" data-u="K">K</button><button type="button" data-u="A">A</button></div>
+<h2>This week</h2><p id="wk" role="status" style="margin:0 0 10px"></p><div id="rt"></div>
+<div class="r"><a class="b go" id="line" target="_blank" rel="noopener">Send to LINE</a><button type="button" id="copy">Copy</button><button type="button" id="rback">Back</button></div>
+</section>
+<section id="rec" hidden>
+<style>#rec ol{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 16px 16px 40px;margin:12px 0 16px;font-size:18px}#rec li{margin:8px 0}#rec button{width:100%;margin-bottom:10px}</style>
+<h1>Record your voice</h1><p style="margin:0">始める前に、スマホの録音アプリで録音を始めます。</p>
+<ol lang="ja"><li>「ボイスメモ」を開いて、<b>赤い丸を押す</b>（Androidは録音アプリ）</li><li>録音を<b>止めないで</b>、この画面に戻る</li><li>下の赤いボタンを押す</li></ol>
+<button class="go" type="button" id="recY">Recording is on. Start</button><button type="button" id="recN">Start without recording</button><button type="button" id="recB">Back</button>
+<p style="font-size:14px;color:var(--mute)">録音が止まらないように、録音するときは合図の音が鳴りません。画面の「Speak」の表示を見て話します。</p>
+</section>
+<section id="play" hidden>
+<style>#cd{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px 18px;min-height:60vh;display:flex;flex-direction:column;gap:18px;justify-content:space-between}#q{font-weight:800;font-size:clamp(27px,7.4vw,40px);line-height:1.25;margin:0;word-break:auto-phrase}#tr{height:16px;border-radius:8px;background:color-mix(in srgb,var(--ink) 15%,transparent);overflow:hidden}#fl{height:100%;background:var(--bar);transform-origin:left}#fl.read{background:var(--mute)}#fl.last{background:var(--go)}#sc{font-weight:800;font-size:60px;line-height:1}</style>
+<div id="cd"><div id="ct" style="color:var(--mute)"></div><p id="q"></p><div><div style="display:flex;justify-content:space-between;align-items:end;margin-bottom:8px"><b id="ph"></b><span id="sc"></span></div><div id="tr"><div id="fl"></div></div></div></div>
+<div class="r" style="margin-top:12px"><button type="button" id="pause">Pause</button><button type="button" id="skip">Next</button><button type="button" id="stop">Stop</button></div>
+</section>
+<section id="end" hidden>
+<style>#ls{display:grid;gap:8px}#ls button{justify-content:flex-start;text-align:left;font-weight:400;padding:10px 14px}#ls button[aria-pressed=true]{background:var(--go);border-color:var(--go);color:var(--on)}</style>
+<h1>Well done!</h1><p id="rs" lang="ja" hidden style="background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px"></p><p>Tap every question where you <b>could not answer</b> or <b>stopped in the middle</b>. If you answered them all, just press Save.</p><div id="ls"></div><div class="r" style="margin-top:14px"><button class="go" type="button" id="sv">Save</button></div>
+</section>
+</main>
+<script>
+{
+const L={e:'Everyday',o:'Opinion',r:'Give reasons'};
+// One question per line: English|Japanese. The two are separate drills, each answered in its own language.
+const QS={
+e:`What did you eat for breakfast today?|今日の朝ごはんは何を食べた？
+What time did you go to bed last night?|昨日の夜は何時に寝た？
+What time do you usually wake up on weekends?|休みの日はいつも何時に起きる？
+What is the first thing you do in the morning?|朝起きて最初にすることは何？
+What is your favorite food at a hawker centre?|ホーカーで一番好きな食べ物は何？
+What do you usually drink on a hot day?|暑い日はいつも何を飲む？
+What is the weather like today?|今日の天気はどう？
+What did you do yesterday?|昨日は何をした？
+What did you do last weekend?|この前の週末は何をした？
+What are you going to do this evening?|今日の夜は何をする？
+What do you want to do next weekend?|次の週末は何をしたい？
+Where do you like to go on a day off?|休みの日はどこに行くのが好き？
+What is your favorite place in Singapore?|シンガポールで一番好きな場所はどこ？
+How do you usually get around in Singapore?|シンガポールではいつも何で移動する？
+What do you do while you are on the MRT or bus?|電車やバスに乗っている間、何をしている？
+Which shopping mall do you go to most often?|一番よく行くショッピングモールはどこ？
+What do you do when it suddenly rains?|急に雨が降ってきたらどうする？
+What was the last thing you bought?|最近買ったものは何？
+What do you want to buy next?|次に買いたいものは何？
+What is your favorite snack?|好きなおやつは何？
+What fruit do you like best?|一番好きな果物は何？
+Is there any food you cannot eat or do not like?|苦手な食べ物はある？
+What dish would you like to be able to cook?|作れるようになりたい料理は何？
+What do you usually eat for lunch at school?|学校のお昼はいつも何を食べる？
+What is your favorite subject at school?|学校で一番好きな教科は何？
+Which subject is the hardest for you?|一番難しいと思う教科は何？
+What do you do during breaks at school?|学校の休み時間は何をしている？
+What do you and your friends talk about?|友だちとはどんな話をする？
+What is your favorite school event?|一番好きな学校行事は何？
+What is fun about your school?|学校の楽しいところはどこ？
+What do you do right after you get home?|家に帰ったら最初に何をする？
+What is in your school bag right now?|今、学校のかばんに何が入っている？
+What is on your desk at home?|家の机の上には何がある？
+What does your room look like?|自分の部屋はどんな部屋？
+What color do you like best?|一番好きな色は何？
+What kind of clothes do you usually wear?|いつもどんな服を着ている？
+What music have you listened to recently?|最近どんな音楽を聴いた？
+Who is your favorite singer or group?|好きな歌手やグループは誰？
+What was the last movie or show you watched?|最近見た映画や番組は何？
+What kind of videos do you like to watch?|どんな動画を見るのが好き？
+What game do you like to play?|好きなゲームは何？
+What manga or book do you like?|好きなマンガや本は何？
+Who is your favorite character?|好きなキャラクターは誰？
+What sport do you like to play?|やるのが好きなスポーツは何？
+What sport do you like to watch?|見るのが好きなスポーツは何？
+When did you last exercise, and what did you do?|最後に運動したのはいつ？何をした？
+What do you do when you feel tired?|疲れたときは何をする？
+What do you do when you are bored?|ひまなときは何をする？
+What makes you laugh?|どんなことで笑う？
+What made you happy recently?|最近うれしかったことは何？
+What made you angry or annoyed recently?|最近イライラしたことは何？
+What surprised you recently?|最近びっくりしたことは何？
+What are you looking forward to?|今、楽しみにしていることは何？
+What are you good at?|得意なことは何？
+What do you want to get better at?|もっと上手になりたいことは何？
+What new thing do you want to try?|新しくやってみたいことは何？
+What do you do to help at home?|家ではどんな手伝いをする？
+What do you do with your family on weekends?|週末は家族と何をする？
+What is a food that your family often eats at home?|家でよく出てくる料理は何？
+Tell me about one of your friends.|友だちを一人紹介してみて。
+What animal do you like best?|一番好きな動物は何？
+What animals or insects have you seen in Singapore?|シンガポールでどんな動物や虫を見たことがある？
+What did you like to do when you were small?|小さいころ、何をするのが好きだった？
+What did you want to be when you were small?|小さいころ、何になりたかった？
+What do you remember about elementary school?|小学校で覚えていることは何？
+What do you want to eat when you go to Japan?|日本に行ったら何を食べたい？
+Where do you want to go in Japan?|日本ではどこに行きたい？
+What do you buy when you visit Japan?|日本に行ったら何を買う？
+What country have you enjoyed visiting?|行って楽しかった国はどこ？
+What country do you want to visit next?|次に行きたい国はどこ？
+What do you always take on a trip?|旅行に必ず持っていくものは何？
+What do you do on an airplane?|飛行機の中では何をする？
+Do you like swimming? When do you swim?|泳ぐのは好き？いつ泳ぐ？
+What do you do at the beach or the pool?|海やプールでは何をする？
+What is your favorite ice cream flavor?|好きなアイスの味は何？
+What do you do on your birthday?|誕生日はどんなふうに過ごす？
+What present would you like to get?|もらってうれしいプレゼントは何？
+What do you usually do on New Year's Day?|お正月はいつも何をする？
+What holiday do you enjoy in Singapore?|シンガポールの祝日で楽しいのは何？
+What English word do you often use?|よく使う英語の言葉は何？
+When do you use English in your daily life?|ふだん、どんなときに英語を使う？
+What app do you use most?|一番よく使うアプリは何？
+How long do you use your phone in a day?|1日にどのくらいスマホを使う？
+What was the last photo you took?|最後に撮った写真は何の写真？
+What do you do before you go to bed?|寝る前は何をする？
+What time of day do you like best?|一日の中で一番好きな時間はいつ？
+What day of the week do you like best?|一番好きな曜日はいつ？
+How do you spend a rainy day?|雨の日はどう過ごす？
+What do you do when you cannot sleep?|眠れないときはどうする？
+What can you see from your window?|家の窓から何が見える？
+What is near your home?|家の近くには何がある？
+What shop do you like to go into?|つい入ってしまうお店はどこ？
+What do you order at a fast food restaurant?|ファストフード店では何を注文する？
+What bubble tea or drink do you like?|好きなタピオカや飲み物は何？
+What do you put on your rice?|ごはんには何をのせる？
+What is one good thing that happened this week?|今週あったいいことを一つ教えて。
+What did you forget or lose recently?|最近、忘れたものやなくしたものはある？
+What do you say to a friend who looks sad?|悲しそうな友だちに何と声をかける？
+What did you talk about at dinner recently?|最近、夕ごはんのときに何を話した？
+What do you want to do before the end of this month?|今月中にやりたいことは何？`,
+o:`Do you prefer hot weather or cold weather?|暑いのと寒いの、どっちが好き？
+Do you like mornings or nights better?|朝と夜、どっちが好き？
+Which is better, the beach or the mountains?|海と山、どっちがいい？
+Which do you like better, dogs or cats?|犬と猫、どっちが好き？
+Do you prefer rice, bread or noodles?|ごはん、パン、めん、どれが好き？
+Is it better to eat at home or eat out?|家で食べるのと外で食べるの、どっちがいい？
+Is hawker food better than restaurant food?|ホーカーのごはんはレストランよりいいと思う？
+Is it better to study alone or with friends?|勉強は一人と友だちと、どっちがいい？
+Is it better to study at home or at a library?|勉強は家と図書館、どっちがいい？
+Do you like working in a group or alone?|グループでやるのと一人でやるの、どっちが好き？
+Is it better to study in the morning or at night?|勉強は朝と夜、どっちがいい？
+Do you like listening to music when you study?|勉強中に音楽を聴くのは好き？
+Is it better to watch a movie at home or at a cinema?|映画は家と映画館、どっちで見たい？
+Is it better to read manga or watch anime?|マンガを読むのとアニメを見るの、どっちがいい？
+Do you like paper books or digital books?|紙の本と電子の本、どっちが好き？
+Is it more fun to play sports or to watch them?|スポーツは、やるのと見るの、どっちが楽しい？
+Do you prefer team sports or individual sports?|チームのスポーツと個人のスポーツ、どっちが好き？
+Is it more important to win or to have fun?|勝つことと楽しむこと、どっちが大事？
+Would you rather be a player or a coach?|選手とコーチ、やるならどっち？
+Would you like to be a team captain?|チームのキャプテンをやってみたい？
+Do you like school uniforms?|制服は好き？
+Should school start later in the morning?|学校はもっと遅く始まった方がいい？
+Do you want longer summer holidays or more short holidays?|長い夏休みと、短い休みがたくさん、どっちがいい？
+Should students have homework during holidays?|休み中に宿題はあった方がいい？
+Is it good for students to clean their classroom?|生徒が教室を掃除するのはいいこと？
+Would you like to have lessons online every day?|毎日オンライン授業だったらうれしい？
+Should students be able to use phones at school?|学校でスマホを使えた方がいい？
+Is it better to have many friends or a few close friends?|友だちはたくさんと、少しだけど仲良し、どっちがいい？
+Is it better to talk to friends or send messages?|友だちとは話すのとメッセージ、どっちがいい？
+Is it fun to have brothers and sisters?|きょうだいがいるのは楽しい？
+Would you like to live in Singapore when you are an adult?|大人になったらシンガポールに住みたい？
+Which is easier to live in, Singapore or Japan?|シンガポールと日本、どっちが暮らしやすい？
+Do you like Singapore's weather?|シンガポールの気候は好き？
+Would you like Singapore to have four seasons?|シンガポールに四季があったらいいと思う？
+Is it better to live in a big city or a quiet town?|大きな町と静かな町、住むならどっち？
+Would you rather live in a tall building or a house?|高いマンションと一軒家、住むならどっち？
+Is it better to travel by plane or by train?|旅行は飛行機と電車、どっちがいい？
+Do you like to plan a trip or decide on the day?|旅行は計画する方？その日に決める方？
+Is it better to visit a new place or a favorite place again?|新しい場所とお気に入りの場所、行くならどっち？
+Is it fun to travel with a big group?|大人数の旅行は楽しい？
+Do you like to try new food?|食べたことのないものを試すのは好き？
+Do you like spicy food?|辛い食べ物は好き？
+Is it better to save money or spend it?|お金は貯めるのと使うの、どっちがいい？
+Is it better to shop online or in a shop?|買い物はネットとお店、どっちがいい？
+Should children do jobs at home to get pocket money?|お手伝いをしておこづかいをもらうのはいいと思う？
+Would you like to have a robot at home?|家にロボットがいたらうれしい？
+Would you like to be famous?|有名になりたい？
+Would you like to be a YouTuber?|ユーチューバーになってみたい？
+Is it a good idea to keep a pet in an apartment?|マンションでペットを飼うのはいいと思う？
+Do you like zoos?|動物園は好き？
+Is it all right to give up on something?|途中でやめてもいいと思う？
+Do you like to do things quickly or slowly?|速くやるのとゆっくりやるの、どっちが好き？
+Do you like surprises?|サプライズは好き？
+Is it easy for you to talk to new people?|初めて会う人と話すのは得意？
+Is it better to be funny or kind?|おもしろい人と優しい人、なるならどっち？
+Is learning English fun?|英語の勉強は楽しい？
+Is it easier to speak English or to write it?|英語は話すのと書くの、どっちが楽？
+Would you like to study in another country?|ほかの国で勉強してみたい？
+Should everyone learn how to cook?|みんな料理ができた方がいい？
+Is it good to sleep a lot on weekends?|休みの日にたくさん寝るのはいいこと？`,
+r:`Why do you like your favorite food?|好きな食べ物は、どうして好きなの？
+Why do people enjoy eating together?|みんなで食べると、どうして楽しいの？
+Why do many people visit Singapore?|どうして多くの人がシンガポールに来るの？
+Why is Singapore so clean?|シンガポールはどうしてきれいなの？
+What is good about living in Singapore, and why?|シンガポールに住むいいところは？どうして？
+What is hard about living in Singapore, and why?|シンガポールに住んで大変なことは？どうして？
+What do you miss about Japan, and why?|日本の何が恋しい？どうして？
+What would you show a friend from Japan in Singapore, and why?|日本の友だちが来たら、シンガポールのどこを案内する？どうして？
+What Japanese food would you give to a foreign friend, and why?|外国の友だちに食べてほしい日本の食べ物は？どうして？
+Why do people like Japanese anime?|日本のアニメはどうして人気があるの？
+Why do people like going to the beach?|どうしてみんな海に行くのが好きなの？
+Why is sleep important?|どうして寝ることは大事なの？
+Why is breakfast important?|どうして朝ごはんは大事なの？
+Why is exercise good for you?|どうして運動は体にいいの？
+Why do people play sports?|どうして人はスポーツをするの？
+What can you learn from playing on a team?|チームでスポーツをすると、何が学べる？
+Why do people like music?|どうして人は音楽が好きなの？
+Why do people like scary stories?|どうしてこわい話が好きな人がいるの？
+Why is it fun to play games?|ゲームはどうして楽しいの？
+Why is it hard to stop using a phone?|どうしてスマホはなかなかやめられないの？
+What is good and bad about smartphones?|スマホのいいところと悪いところは？
+Why do people take so many photos?|どうして人はたくさん写真を撮るの？
+Why do we go to school?|どうして学校に行くの？
+What makes a lesson fun?|どんな授業だと楽しい？どうして？
+What makes a good teacher?|いい先生ってどんな先生？どうして？
+What makes a good friend?|いい友だちってどんな人？どうして？
+What makes a good team captain?|いいキャプテンってどんな人？どうして？
+How can you make friends with a new student?|転校生と仲良くなるにはどうする？
+What do you do after a fight with a friend?|友だちとけんかしたら、そのあとどうする？
+How do you feel before a big test, and what do you do?|大事なテストの前はどんな気持ち？何をする？
+What helps you study when you do not want to?|勉強したくないとき、どうすればやる気が出る？
+What is the best way to learn new words?|新しい単語を覚える一番いい方法は？どうして？
+Why is it useful to speak English?|英語が話せると、どうして便利なの？
+What would you change about your school, and why?|学校を一つ変えられるなら何を変える？どうして？
+If you had a free day tomorrow, what would you do, and why?|明日一日自由だったら何をする？どうして？
+If you had 100 dollars now, what would you do with it?|今100ドルもらったら、何に使う？どうして？
+If you could be an animal, what would you be, and why?|動物になれるなら何になりたい？どうして？
+If you could meet anyone, who would you meet, and why?|誰にでも会えるなら誰に会いたい？どうして？
+If you could have one special power, what would it be, and why?|特別な力を一つもらえるなら何がいい？どうして？
+If you could live anywhere for a year, where would you live, and why?|1年間どこにでも住めるなら、どこに住む？どうして？
+If you opened a shop, what would you sell, and why?|お店を開くなら何を売る？どうして？
+If you made a video, what would it be about, and why?|動画を作るなら、どんな動画にする？どうして？
+If it snowed in Singapore, what would you do?|シンガポールに雪が降ったら何をする？
+If you had no phone for a week, what would you do?|1週間スマホがなかったら、どうする？
+If you were a teacher for a day, what would you teach, and why?|1日だけ先生になるなら何を教える？どうして？
+If you could go back in time, when would you go to, and why?|昔に戻れるなら、いつに戻りたい？どうして？
+If you got lost in a new city, what would you do?|知らない町で道に迷ったら、どうする？
+If you found a wallet on the street, what would you do?|道でさいふを拾ったら、どうする？
+What job looks interesting to you, and why?|おもしろそうだと思う仕事は何？どうして？
+What do you want to do in the future, and why?|将来は何をしてみたい？どうして？
+Who do you respect, and why?|尊敬している人は誰？どうして？
+What is something important to you, and why?|大切にしているものは何？どうして？
+What was difficult for you, and how did you do it?|難しかったけれど、できたことは何？どうやってできた？
+What was the best trip you have had, and why?|今までで一番よかった旅行は？どうして？
+What present was special to you, and why?|特にうれしかったプレゼントは？どうして？
+Why do people like holidays?|どうしてみんな休みの日が好きなの？
+Why do people keep pets?|どうして人はペットを飼うの？
+How can we use less plastic every day?|毎日のプラスチックを減らすにはどうする？
+How can you help someone who is in trouble?|困っている人がいたら、どうやって助ける？
+What makes you feel proud, and why?|どんなときに、自分をほめたくなる？どうして？`};
+const Q={en:{},ja:{}};for(const k in QS){const r=QS[k].split('\n').map(x=>x.split('|'));Q.en[k]=r.map(x=>x[0]);Q.ja[k]=r.map(x=>x[1])}
+let lang='en';
+const $=i=>document.getElementById(i),KEY='quick-ka-v1',p2=n=>String(n).padStart(2,'0');
+let db={};try{db=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}db.d??={};db.seen??={};
+// The learner is chosen again every time the page opens, and after 30 minutes away, so that records never mix.
+db.u=null;let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>18e5&&(!$('home').hidden||!$('rep').hidden)){db.u=null;$('msg').textContent='';home()}});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+let list=[],i=0,left=0,tot=1,ph='read',tm=null,run=false,pz=false,ac=null,done=[],bad=new Set(),rec=false;
+const beep=f=>{try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.12)}catch(e){}};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const view=v=>{for(const k of ['home','rep','rec','play','end'])$(k).hidden=k!==v;scrollTo(0,0)};
+function week(u){const from=day(6),R=Object.values(db.d).filter(r=>r.u===u&&r.d>=from).sort((a,b)=>a.d<b.d?-1:1);if(!R.length)return null;
+ const n=R.reduce((a,r)=>a+r.n,0),lv={},st={},secs=new Set();R.forEach(r=>{for(const k in r.lv){lv[k]??=[0,0];lv[k][0]+=r.lv[k][0];lv[k][1]+=r.lv[k][1]}for(const q in r.bad)st[q]=(st[q]||0)+r.bad[q];r.s.forEach(x=>secs.add(x))});
+ const b=Object.values(st).reduce((a,x)=>a+x,0);
+ return{days:R.length,n,b,text:`QUICK ANSWER WEEKLY ${u} ${from} to ${day()}\nDays: ${R.length} (${R.map(r=>r.d.slice(5)).join(', ')})\nQuestions: ${n} (stuck ${b})\nTime to answer: ${[...secs].sort((a,b)=>a-b).join(', ')} s\n${Object.entries(lv).map(([k,v])=>`- ${L[k[0]]}${k[1]?' (Japanese)':''}: ${v[0]} questions, stuck ${v[1]}`).join('\n')}\nStuck on:\n${Object.entries(st).sort((a,b)=>b[1]-a[1]).slice(0,30).map(([q,c])=>`${q} x${c}`).join('\n')||'none'}`}}
+function home(){view('home');document.querySelectorAll('#who button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===db.u));document.querySelectorAll('#lg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===lang));document.querySelectorAll('#lv button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===(db.lv||'e')));
+ $('sec').value=db.sec||5;$('num').value=db.num||10;}
+function report(){view('rep');document.querySelectorAll('#rw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===db.u));const w=db.u&&week(db.u);
+ $('wk').textContent=!db.u?'Choose K or A.':w?`${w.n} questions on ${w.days} day${w.days>1?'s':''}. Stuck on ${w.b}.`:'まだ記録がありません。1回解いて、最後に「Save」を押すと、ここに出ます。';
+ $('rt').hidden=$('line').hidden=$('copy').hidden=!w;if(w){$('rt').textContent=w.text;$('line').href='https://line.me/R/share?text='+encodeURIComponent(w.text)}}
+function show(){const q=list[i];$('q').textContent=q;$('q').lang=lang;$('ct').textContent=`${i+1} / ${list.length}   ${L[db.lv||'e']}`;ph='read';tot=Math.round(Math.min(3.5,Math.max(1.2,(lang==='ja'?q.length*.1:q.split(' ').length*.25)))*10);left=tot;draw()}
+function draw(){const a=ph==='ans',l=a&&left<=20;$('fl').style.transform=`scaleX(${Math.max(0,left/tot)})`;$('fl').className=a?(l?'last':''):'read';$('ph').textContent=lang==='ja'?(a?'日本語で話そう！':'読む'):a?'Speak in English!':'Read';$('sc').textContent=a?Math.ceil(left/10):''}
+function tick(){if(pz)return;if(--left<=0){if(ph==='read'){ph='ans';tot=(db.sec||5)*10;left=tot;beep(880)}else return next()}draw()}
+function next(){done.push(list[i]);if(++i>=list.length)return fin();show()}
+function ask(){if(!db.u){$('msg').textContent='Choose K or A first.';return}$('msg').textContent='';view('rec')}
+function start(){// Sound from the page would stop a phone's voice recorder, so a recorded round is silent.
+ try{if(rec){ac&&ac.close();ac=null}else{ac=ac||new AudioContext();ac.resume()}}catch(e){ac=null}
+ const k=db.lv||'e',R=Object.values(db.d).filter(r=>r.u===db.u),hard=new Set(R.flatMap(r=>Object.keys(r.bad))),seen=db.seen[db.u]||{};
+ list=shuf(Q[lang][k]).map(q=>[q,(seen[q]||0)-(hard.has(q)?1.5:0)]).sort((a,b)=>a[1]-b[1]).slice(0,db.num||10).map(x=>x[0]);list=shuf(list);
+ i=0;done=[];bad=new Set();pz=false;run=true;$('pause').textContent='Pause';view('play');clearInterval(tm);show();tm=setInterval(tick,100)}
+function fin(){clearInterval(tm);run=false;if(!done.length)return home();beep(440);view('end');$('rs').hidden=!rec;$('rs').textContent=`録音アプリに戻って、録音を止めてください。名前は「${db.u} ${day().slice(5)} ${lang==='ja'?'日本語':'English'} ${L[db.lv||'e']}」にすると、あとで分かります。`;$('ls').innerHTML=done.map((q,j)=>`<button type="button" aria-pressed="false" data-j="${j}">${q}</button>`).join('')}
+$('ls').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=done[+b.dataset.j],on=!bad.has(q);on?bad.add(q):bad.delete(q);b.setAttribute('aria-pressed',on)};
+$('sv').onclick=()=>{const d=day(),id=d+db.u,k=(db.lv||'e')+(lang==='ja'?'j':''),old=day(13);for(const x in db.d)if(db.d[x].d<old)delete db.d[x];
+ const r=db.d[id]||(db.d[id]={u:db.u,d,n:0,lv:{},bad:{},s:[]});r.n+=done.length;r.lv[k]??=[0,0];r.lv[k][0]+=done.length;r.lv[k][1]+=bad.size;bad.forEach(q=>r.bad[q]=(r.bad[q]||0)+1);const s=+(db.sec||5);if(!r.s.includes(s))r.s.push(s);
+ const z=db.seen[db.u]??={};done.forEach(q=>z[q]=(z[q]||0)+1);save();home()};
+$('lv').innerHTML=Object.entries(L).map(([k,t])=>`<button type="button" data-k="${k}">${t}</button>`).join('');
+$('who').onclick=e=>{const b=e.target.closest('button');if(b){db.u=b.dataset.u;$('msg').textContent='';save();home()}};$('lv').onclick=e=>{const b=e.target.closest('button');if(b){db.lv=b.dataset.k;save();home()}};
+$('lg').onclick=e=>{const b=e.target.closest('button');if(b){lang=b.dataset.g;home()}};
+$('sec').onchange=e=>{db.sec=+e.target.value;save()};$('num').onchange=e=>{db.num=+e.target.value;save()};
+$('go').onclick=ask;$('recY').onclick=()=>{rec=true;start()};$('recN').onclick=()=>{rec=false;start()};$('recB').onclick=$('rback').onclick=home;$('rb').onclick=report;
+$('rw').onclick=e=>{const b=e.target.closest('button');if(b){db.u=b.dataset.u;save();report()}};$('skip').onclick=()=>run&&next();$('stop').onclick=fin;$('pause').onclick=()=>{pz=!pz;$('pause').textContent=pz?'Resume':'Pause'};
+$('copy').onclick=()=>{const w=week(db.u);if(w)navigator.clipboard.writeText(w.text).then(()=>{$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy',2000)},()=>{$('wk').textContent='Copy did not work. Use the LINE button.'})};
+home();
+}
+</script>
+</body></html>
