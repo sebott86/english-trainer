@@ -7,6 +7,7 @@
 <meta name="claude:search" content="A flashcard app for Eiken Pre-1 and IELTS level English words and phrases, with Japanese meanings and English definitions. Six modes: English to Japanese, English definition, typing, Japanese to English typing, and phrases both ways. Sets of 20 words and a review of words marked not yet, with a separate record for each learner.">
 <link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="robots" content="noindex">
 <script src="../store.js"></script>
+<script src="../sync.js"></script>
 <script src="test.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffd84d,#1c1a10);--ink:light-dark(#1c1a10,#fff6d6);--mute:light-dark(#5d5530,#bfb58c);--line:light-dark(#1c1a10,#6d6540);--blue:light-dark(#1c1a10,#fff6d6);--on:light-dark(#ffd84d,#1c1a10);--amber:light-dark(#1f6f8b,#7fd0ea);--red:light-dark(#d3322a,#ff7a6b);--green:light-dark(#17774a,#6fd09a);--card:light-dark(#fffdf4,#2a2718);--gn:light-dark(#fff,#1c1a10)}
@@ -1099,6 +1100,7 @@ function reveal(ok){
 }
 function mark(ok){
  const x=list()[st.i],u=me();
+ window.sync&&sync.add({u:st.u,app:'単語',item:x.w,mode:mode().t,res:ok?'Got it':'Not yet'});
  window.appLog&&window.appLog(st.u,mode().t,ok,undefined,x.w,st.m,st.set);
  if(ok){u.known[x.id]=1;delete u.weak[x.id]}else{u.weak[x.id]=1;delete u.known[x.id]}
  save();

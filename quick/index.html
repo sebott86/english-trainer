@@ -7,6 +7,7 @@
 <meta name="claude:search" content="A speaking drill for junior high school students learning English. An easy question about daily life appears, a short countdown runs, and the learner answers out loud before the next question comes. Questions come in English or in Japanese, each answered in its own language, at three levels: everyday, opinion, and give reasons. After each round the learner marks questions that were hard, and a weekly summary can be shared.">
 <link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="robots" content="noindex">
 <script src="../store.js"></script>
+<script src="../sync.js"></script>
 <script src="test.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffd84d,#1c1a10);--card:light-dark(#fffdf4,#2a2718);--ink:light-dark(#1c1a10,#fff6d6);--mute:light-dark(#5d5530,#bfb58c);--line:light-dark(#1c1a10,#6d6540);--go:light-dark(#d3322a,#ff7a6b);--on:light-dark(#fff,#2a0b07);--bar:light-dark(#1f6f8b,#7fd0ea)}
@@ -315,7 +316,7 @@ function start(){// Sound from the page would stop a phone's voice recorder, so 
  i=0;done=[];bad=new Set();pz=false;run=true;$('pause').textContent='Pause';view('play');clearInterval(tm);show();tm=setInterval(tick,100)}
 function fin(){clearInterval(tm);run=false;if(!done.length)return home();beep(440);view('end');$('rs').hidden=!rec;$('rs').textContent=`録音アプリに戻って、録音を止めてください。名前は「${db.u} ${day().slice(5)} ${lang==='ja'?'日本語':'English'} ${L[db.lv||'e']}」にすると、あとで分かります。`;$('ls').innerHTML=done.map((q,j)=>`<button type="button" aria-pressed="false" data-j="${j}">${q}</button>`).join('')}
 $('ls').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=done[+b.dataset.j],on=!bad.has(q);on?bad.add(q):bad.delete(q);b.setAttribute('aria-pressed',on)};
-$('sv').onclick=()=>{const d=day(),id=d+db.u,k=(db.lv||'e')+(lang==='ja'?'j':''),old=day(13);for(const x in db.d)if(db.d[x].d<old)delete db.d[x];
+$('sv').onclick=()=>{window.sync&&sync.add({u:db.u,app:'即答',item:L[db.lv||'e']+' '+done.length+'問',mode:(lang==='ja'?'日本語':'英語')+' '+(db.sec||5)+'秒',res:'詰まり '+bad.size,more:[...bad].join(' / ')});const d=day(),id=d+db.u,k=(db.lv||'e')+(lang==='ja'?'j':''),old=day(13);for(const x in db.d)if(db.d[x].d<old)delete db.d[x];
  const r=db.d[id]||(db.d[id]={u:db.u,d,n:0,lv:{},bad:{},s:[]});r.n+=done.length;r.lv[k]??=[0,0];r.lv[k][0]+=done.length;r.lv[k][1]+=bad.size;bad.forEach(q=>r.bad[q]=(r.bad[q]||0)+1);const s=+(db.sec||5);if(!r.s.includes(s))r.s.push(s);
  const z=db.seen[db.u]??={};done.forEach(q=>z[q]=(z[q]||0)+1);save();home()};
 $('lv').innerHTML=Object.entries(L).map(([k,t])=>`<button type="button" data-k="${k}">${t}</button>`).join('');
