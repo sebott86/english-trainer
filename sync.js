@@ -1,7 +1,7 @@
 // Sends results to the family's own private Google Sheet. The passphrase is typed on each phone and is never in this file.
 // Results wait on the phone until the sheet has confirmed them.
 {
-const URL_='';
+const URL_='https://script.google.com/macros/s/AKfycbzNM6fsKibplY4ZOS02avdgVcFMFklpPk6zKwjQJVKcTeWNeo9VidXW5PyK8ER9TPTJ/exec';
 const Q='sync-q',C='sync-cfg',off=location.hash==='#test';
 const J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},W=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const id=()=>Date.now().toString(36)+'-'+Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');
