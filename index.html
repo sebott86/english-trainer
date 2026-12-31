@@ -18,6 +18,7 @@ button,textarea{font:inherit;color:inherit;background:var(--card);border:2px sol
 <a class="app" href="vocab/"><b>Vocabulary</b>Words and phrases for Eiken Pre-1 and IELTS.</a>
 <h2>記録の状態</h2>
 <div id="state" lang="ja" style="background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:12px 16px">確認中…</div>
+<div lang="ja" style="margin-top:10px"><button data-wipe="K">Kの記録を消す</button><button data-wipe="A">Aの記録を消す</button><p id="wm" role="status" style="margin:0"></p></div>
 <h2>記録の送り先</h2>
 <div lang="ja"><p id="ss" role="status" style="margin:0 0 10px"></p>
 <div id="s0" hidden><input id="sk" type="password" autocomplete="off" aria-label="合言葉" placeholder="合言葉" style="font:inherit;color:inherit;background:var(--card);border:2px solid var(--ink);border-radius:12px;min-height:46px;padding:0 12px;width:100%;margin-bottom:8px"><button id="sc">つなぐ</button></div>
@@ -46,6 +47,12 @@ const sst=()=>{const on=sync.on(),n=sync.waiting();$('s0').hidden=!sync.url||on;
 sync.change=sst;sst();window.recordStore.ready.then(sst);
 $('sc').onclick=()=>{const k=$('sk').value.trim();if(!k)return;$('ss').textContent='確認中…';sync.connect(k).then(()=>{$('sk').value='';sst();status()},say)};
 $('sn').onclick=()=>sync.flush().then(sst);
+let wp='';document.querySelectorAll('[data-wipe]').forEach(b=>b.onclick=()=>{const u=b.dataset.wipe;
+ if(wp!==u){wp=u;$('wm').textContent='このスマホにある'+u+'の記録（単語と即答）をすべて消します。シートの記録は消えません。もう一度押すと消します。';return}
+ wp='';const S=(k,v)=>localStorage.setItem(k,JSON.stringify(v)),v=J('vocab-ka-v1'),q=J('quick-ka-v1'),l=J('lg-Vocabulary');
+ delete v[u];if(q.seen)delete q.seen[u];for(const x in q.d||{})if(q.d[x].u===u)delete q.d[x];for(const x in l)if(l[x].user===u)delete l[x];
+ S('vocab-ka-v1',v);S('quick-ka-v1',q);S('lg-Vocabulary',l);let w=[];try{w=JSON.parse(localStorage.getItem('sync-q'))||[]}catch(e){}S('sync-q',w.filter(r=>r.u!==u));
+ status();sst();$('wm').textContent=u+'の記録を消しました。'});
 let rs='';document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{const u=b.dataset.back;if(rs!==u){rs=u;$('ss').textContent=u+'の単語の記録を、シートの内容で上書きします。もう一度押すと実行します。';return}rs='';sync.restore(u).then(n=>{status();$('ss').textContent=u+'の単語を'+n+'語戻しました。'},say)});
 let sure='';
 $('g').onclick=()=>{let o;try{o=JSON.parse($('t').value);if(o.app!=='english-trainer')throw 0;for(const k of K)if(o[k])JSON.parse(o[k])}catch(e){$('m').textContent='This is not a backup text.';return}
