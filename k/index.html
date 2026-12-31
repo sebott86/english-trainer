@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><base href="../"><meta name="viewport" content="width=device-width,initial-scale=1"><title>English Trainer K</title>
+<meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="English K">
+<link rel="manifest" href="k/manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<script src="store.js"></script>
+<script src="words.js"></script>
+<script src="sync.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd84d,#1c1a10);--card:light-dark(#fffdf4,#2a2718);--ink:light-dark(#1c1a10,#fff6d6);--go:light-dark(#d3322a,#ff7a6b)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}main{max-width:560px;margin:0 auto;padding:24px 16px 40px}
+h1{font-size:36px;line-height:1.05;margin:0 0 18px}h2{font-size:18px;margin:32px 0 6px}
+.app{display:block;background:var(--card);border:2px solid var(--ink);border-radius:20px;padding:20px;margin-bottom:12px;color:inherit;text-decoration:none}.app b{display:block;font-size:23px}
+button,textarea{font:inherit;color:inherit;background:var(--card);border:2px solid var(--ink);border-radius:12px}button{min-height:46px;padding:0 16px;margin:0 8px 8px 0;cursor:pointer}textarea{width:100%;height:90px;padding:10px;margin-bottom:8px}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+</style></head><body data-u="K"><main>
+<h1>English Trainer</h1>
+<a class="app" href="quick/"><b>Quick Answer</b>Answer out loud before the time runs out.</a>
+<a class="app" href="vocab/"><b>Vocabulary</b>Words and phrases for Eiken Pre-1 and IELTS.</a>
+<h2>記録の状態</h2>
+<div id="state" lang="ja" style="background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:12px 16px">確認中…</div>
+<div lang="ja" style="margin-top:10px"><button data-wipe="K">Kの記録を消す</button><button data-wipe="A">Aの記録を消す</button><p id="wm" role="status" style="margin:0"></p></div>
+<h2>記録の送り先</h2>
+<div lang="ja"><p id="ss" role="status" style="margin:0 0 10px"></p>
+<div id="s0" hidden><input id="sk" type="password" autocomplete="off" aria-label="合言葉" placeholder="合言葉" style="font:inherit;color:inherit;background:var(--card);border:2px solid var(--ink);border-radius:12px;min-height:46px;padding:0 12px;width:100%;margin-bottom:8px"><button id="sc">つなぐ</button></div>
+<div id="s1" hidden><button id="sn">今すぐ送る</button><button data-back="K">Kの単語を戻す</button><button data-back="A">Aの単語を戻す</button></div></div>
+<h2>Backup</h2><p style="margin:0 0 10px" lang="ja">記録はこのアイコンの中に残ります。機種を変えるときは、控えをコピーして新しい方で戻します。</p>
+<button id="b">Copy backup</button><button id="r">Restore</button>
+<div id="x" hidden><textarea id="t" aria-label="Backup text" placeholder="Paste the backup text here"></textarea><button id="g">Restore this backup</button></div>
+<p id="m" role="status"></p>
+</main><script>
+{
+const who=document.body.dataset.u;
+if(who){document.querySelector('h1').append(' '+who);document.querySelectorAll('.app').forEach(a=>a.href+='?u='+who);document.querySelectorAll('[data-wipe],[data-back]').forEach(b=>b.hidden=(b.dataset.wipe||b.dataset.back)!==who)}
+const $=i=>document.getElementById(i),K=['quick-ka-v1','vocab-ka-v1','lg-Vocabulary'];
+$('b').onclick=()=>{const o={app:'english-trainer'};for(const k of K){const v=localStorage.getItem(k);if(v)o[k]=v}const s=JSON.stringify(o);
+ const show=()=>{$('x').hidden=false;$('t').value=s;$('m').textContent='Copy the text in the box.'};
+ navigator.clipboard?navigator.clipboard.writeText(s).then(()=>$('m').textContent='Copied.',show):show()};
+$('r').onclick=()=>{$('x').hidden=!$('x').hidden};
+const J=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
+const status=()=>{const s=window.recordStore,v=J('vocab-ka-v1'),q=Object.values(J('quick-ka-v1').d||{}),n=u=>Object.keys((v[u]||{}).known||{}).length,m=u=>q.filter(r=>r.u===u).reduce((a,r)=>a+r.n,0);
+ const L=['開き方：'+(s.home?'ホーム画面のアイコン':'ブラウザ（アイコンとは記録が別です）'),'保存1：'+(s.ls==='ok'?'できます（'+(s.opensLs||0)+'回目）':'できません '+s.ls),'保存2：'+(s.idb==='ok'?'できます（'+s.opensDb+'回目）':s.idb==='waiting'?'確認中':'できません '+s.idb),
+ ...(who?[who]:['K','A']).map(u=>u+'：覚えた '+n(u)+'語、即答 '+m(u)+'問')];if(s.restored)L.push('保存2から記録を戻しました');
+ $('state').replaceChildren(...L.map(t=>{const d=document.createElement('div');d.textContent=t;return d}))};
+status();window.recordStore.ready.then(status);addEventListener('pageshow',status);
+const E={key:'合言葉が違います。',wait:'間違いが続いたため、10分ほど止めています。',busy:'混み合っています。あとで自動で送ります。',net:'今は送れません。つながったときに自動で送ります。',format:'送り方に問題があります。写真をお父さんに送ってください。'};
+const say=e=>$('ss').textContent=E[e.message]||E.net;
+const sst=()=>{const on=sync.on(),n=sync.waiting();$('s0').hidden=!sync.url||on;$('s1').hidden=!on;
+ $('ss').textContent=!sync.url?'準備中です。':!on?(sync.error==='key'?'合言葉が変わったようです。新しい合言葉を入れてください。':'')||'まだつながっていません。合言葉を1回だけ入れてください。':sync.error?E[sync.error]+(n?'（'+n+'件が待っています）':''):n?'送っています…（'+n+'件）':'つながっています。記録はすべて送りました。'};
+sync.change=sst;sst();window.recordStore.ready.then(sst);
+$('sc').onclick=()=>{const k=$('sk').value.trim();if(!k)return;$('ss').textContent='確認中…';sync.connect(k).then(()=>{$('sk').value='';sst();status()},say)};
+$('sn').onclick=()=>sync.flush().then(sst);
+let wp='';document.querySelectorAll('[data-wipe]').forEach(b=>b.onclick=()=>{const u=b.dataset.wipe;
+ if(wp!==u){wp=u;$('wm').textContent='このスマホにある'+u+'の記録（単語と即答）をすべて消します。シートの記録は消えません。もう一度押すと消します。';return}
+ wp='';const S=(k,v)=>localStorage.setItem(k,JSON.stringify(v)),v=J('vocab-ka-v1'),q=J('quick-ka-v1'),l=J('lg-Vocabulary');
+ delete v[u];if(q.seen)delete q.seen[u];for(const x in q.d||{})if(q.d[x].u===u)delete q.d[x];for(const x in l)if(l[x].user===u)delete l[x];
+ S('vocab-ka-v1',v);S('quick-ka-v1',q);S('lg-Vocabulary',l);let w=[];try{w=JSON.parse(localStorage.getItem('sync-q'))||[]}catch(e){}S('sync-q',w.filter(r=>r.u!==u));
+ status();sst();$('wm').textContent=u+'の記録を消しました。'});
+let rs='';document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{const u=b.dataset.back;if(rs!==u){rs=u;$('ss').textContent=u+'の単語の記録を、シートの内容で上書きします。もう一度押すと実行します。';return}rs='';sync.restore(u).then(n=>{status();$('ss').textContent=u+'の単語を'+n+'語戻しました。'},say)});
+let sure='';
+$('g').onclick=()=>{let o;try{o=JSON.parse($('t').value);if(o.app!=='english-trainer')throw 0;for(const k of K)if(o[k])JSON.parse(o[k])}catch(e){$('m').textContent='This is not a backup text.';return}
+ if(sure!==$('t').value){sure=$('t').value;$('m').textContent='This replaces the records on this phone. Press again to do it.';return}
+ for(const k of K)if(o[k])localStorage.setItem(k,o[k]);sure='';$('m').textContent='Restored.';status()};
+}
+</script></body></html>

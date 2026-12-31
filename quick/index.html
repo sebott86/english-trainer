@@ -24,20 +24,20 @@ button,select,a.b{font:inherit;color:inherit}button,a.b{min-height:50px;border-r
 </head>
 <body><main>
 <section id="home">
-<a href="../" style="display:inline-block;margin:0 0 8px;color:inherit;min-height:32px">← Menu</a>
+<a id="menu" href="../" style="display:inline-block;margin:0 0 8px;color:inherit;min-height:32px">← Menu</a>
 <h1>Quick Answer Trainer</h1><p style="margin:0">A question appears. Answer out loud, in a full sentence, before the time runs out.</p>
 <button type="button" id="rb" style="margin-top:12px">Weekly report</button>
 <style>.set{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}.set label{font-size:14px}.set select{width:100%;min-height:48px;font-size:16px;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:0 8px}#who button{min-width:90px;font-size:22px}#go{width:100%;font-size:20px;min-height:58px}</style>
-<h2>Who is practicing?</h2><div class="r" id="who"><button type="button" data-u="K">K</button><button type="button" data-u="A">A</button></div>
+<h2 id="whoh">Who is practicing?</h2><div class="r" id="who"><button type="button" data-u="K">K</button><button type="button" data-u="A">A</button></div>
 <h2>Language</h2><div class="r" id="lg"><button type="button" data-g="en">English</button><button type="button" data-g="ja">日本語</button></div><p style="font-size:14px;color:var(--mute);margin:6px 0 0">English questions: answer in English. 日本語の質問には、日本語で答えます。</p>
 <h2>Level</h2><div class="r" id="lv"></div>
 <h2>Time</h2><div class="set"><label>Time to answer<select id="sec"><option value="5">5 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option><option value="15">15 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option></select></label><label>Questions<select id="num"><option>5</option><option selected>10</option><option>20</option></select></label></div>
 <button class="go" id="go" type="button">Start</button><p id="msg" role="status" style="min-height:1.5em;margin:6px 0 0"></p>
-<p style="font-size:14px;color:var(--mute);margin-top:18px">Your record is kept only in this phone's browser, for 14 days. Send it once a week. Always open the app from the same Home Screen icon.</p>
+<p style="font-size:14px;color:var(--mute);margin-top:18px">Your record is kept on this phone for 14 days, and sent to the family sheet when connected. Always open the app from the same Home Screen icon.</p>
 </section>
 <section id="rep" hidden>
 <style>#rt{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;margin:0 0 14px}</style>
-<h1>Weekly report</h1><h2>Whose report?</h2><div class="r" id="rw"><button type="button" data-u="K">K</button><button type="button" data-u="A">A</button></div>
+<h1>Weekly report</h1><h2 id="rwh">Whose report?</h2><div class="r" id="rw"><button type="button" data-u="K">K</button><button type="button" data-u="A">A</button></div>
 <h2>This week</h2><p id="wk" role="status" style="margin:0 0 10px"></p><div id="rt"></div>
 <div class="r"><a class="b go" id="line" target="_blank" rel="noopener">Send to LINE</a><button type="button" id="copy">Copy</button><button type="button" id="rback">Back</button></div>
 </section>
@@ -288,7 +288,8 @@ let lang='en';
 const $=i=>document.getElementById(i),KEY='quick-ka-v1',p2=n=>String(n).padStart(2,'0');
 let db={};try{db=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}db.d??={};db.seen??={};
 // The learner is chosen again every time the page opens, and after 30 minutes away, so that records never mix.
-db.u=null;let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>18e5&&(!$('home').hidden||!$('rep').hidden)){db.u=null;$('msg').textContent='';home()}});
+// Opened from the K or A entrance (?u=K), the learner is fixed and cannot be changed.
+const who=({K:'K',A:'A'})[new URLSearchParams(location.search).get('u')]||null;db.u=who;let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>18e5&&(!$('home').hidden||!$('rep').hidden)){db.u=who;$('msg').textContent='';home()}});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 let list=[],i=0,left=0,tot=1,ph='read',tm=null,run=false,pz=false,ac=null,done=[],bad=new Set(),rec=false;
@@ -326,6 +327,7 @@ $('sec').onchange=e=>{db.sec=+e.target.value;save()};$('num').onchange=e=>{db.nu
 $('go').onclick=ask;$('recY').onclick=()=>{rec=true;start()};$('recN').onclick=()=>{rec=false;start()};$('recB').onclick=$('rback').onclick=home;$('rb').onclick=report;
 $('rw').onclick=e=>{const b=e.target.closest('button');if(b){db.u=b.dataset.u;save();report()}};$('skip').onclick=()=>run&&next();$('stop').onclick=fin;$('pause').onclick=()=>{pz=!pz;$('pause').textContent=pz?'Resume':'Pause'};
 $('copy').onclick=()=>{const w=week(db.u);if(w)navigator.clipboard.writeText(w.text).then(()=>{$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy',2000)},()=>{$('wk').textContent='Copy did not work. Use the LINE button.'})};
+if(who){for(const i of ['whoh','who','rwh','rw'])$(i).hidden=true;$('menu').href='../'+who.toLowerCase()+'/';document.querySelectorAll('h1').forEach(h=>h.append(' '+who))}
 home();
 }
 </script>

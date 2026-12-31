@@ -27,7 +27,7 @@ h1{font-size:28px;line-height:1.05;margin:0;font-weight:800;flex:1}
 .who button{border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;border-radius:14px;min-width:56px;min-height:46px;font-size:20px;cursor:pointer;font-weight:700}
 .who button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 </style>
-<header><div class="top" style="display:block"><a href="../" style="display:inline-block;margin:0 0 8px;color:inherit;min-height:32px">← Menu</a></div><div class="top"><h1>Vocabulary Trainer</h1><div class="who" id="who"><button data-u="K">K</button><button data-u="A">A</button></div></div></header>
+<header><div class="top" style="display:block"><a id="menu" href="../" style="display:inline-block;margin:0 0 8px;color:inherit;min-height:32px">← Menu</a></div><div class="top"><h1>Vocabulary Trainer</h1><div class="who" id="who"><button data-u="K">K</button><button data-u="A">A</button></div></div></header>
 
 <style>
 main{max-width:720px;margin:0 auto;padding:14px 16px 40px}
@@ -80,7 +80,7 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 </style>
 <section class="card" id="card" aria-live="polite"></section>
 <div class="nav"><button id="prev">← Back</button><button id="next">Next →</button></div>
-<p class="note">The words, Japanese meanings and English definitions were chosen and written for this app at Eiken Pre-1 and IELTS level (not copied from any published word book). Your "Got it" and "Not yet" records are saved only in this browser.</p>
+<p class="note">The words, Japanese meanings and English definitions were chosen and written for this app at Eiken Pre-1 and IELTS level (not copied from any published word book). Your "Got it" and "Not yet" records are saved on this phone, and sent to the family sheet when connected.</p>
 </main>
 
 <script>
@@ -1027,7 +1027,9 @@ let db={};try{db=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
 {const o={};for(const k in db){const v=db[k];if(v&&v.known&&k.length>1){if(k[0]==='K'||k[0]==='A')o[k[0]]=v}else o[k]=v}delete o.u;db=o;save()}
 // The learner is chosen again every time the page opens, and after 30 minutes away, so that records never mix.
-let st={u:null,m:db.m||'ej',set:'0',weak:false,skip:true,i:0,order:null};
+// Opened from the K or A entrance (?u=K), the learner is fixed and cannot be changed.
+const who=({K:'K',A:'A'})[new URLSearchParams(location.search).get('u')]||null;
+let st={u:who,m:db.m||'ej',set:'0',weak:false,skip:true,i:0,order:null};
 const $=i=>document.getElementById(i);
 const me=()=>st.u?(db[st.u]??={known:{},weak:{}}):{known:{},weak:{}};
 const mode=()=>MODES.find(x=>x.k===st.m);
@@ -1110,9 +1112,9 @@ function mark(ok){
 }
 $('modes').innerHTML=MODES.map(x=>`<button data-k="${x.k}">${x.t}</button>`).join('');
 $('modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;const was=mode().src;st.m=b.dataset.k;db.m=st.m;save();st.i=0;st.order=null;if(mode().src!==was)fillSets();render()};
-const pick=e=>{const b=e.target.closest('button[data-u]');if(!b)return;if(st.u!==b.dataset.u)st.i=0;st.u=b.dataset.u;render()};
-$('who').onclick=pick;$('card').addEventListener('click',pick);
-let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>18e5){st.u=null;render()}});
+const pick=e=>{const b=e.target.closest('button[data-u]');if(!b||who)return;if(st.u!==b.dataset.u)st.i=0;st.u=b.dataset.u;render()};
+$('who').onclick=pick;if(who){$('menu').href='../'+who.toLowerCase()+'/';document.querySelectorAll('#who button').forEach(b=>b.hidden=b.dataset.u!==who)}$('card').addEventListener('click',pick);
+let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>18e5){st.u=who;render()}});
 $('set').onchange=e=>{st.set=e.target.value;st.i=0;st.order=null;render()};
 $('weak').onchange=e=>{st.weak=e.target.checked;st.i=0;render()};
 $('skipk').onchange=e=>{st.skip=e.target.checked;st.i=0;render()};
