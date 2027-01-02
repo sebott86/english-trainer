@@ -319,6 +319,62 @@ const Q=[
    "What are the causes of this problem? What can be done to solve it?",
    "Give reasons for your answer and include any relevant examples from your own knowledge or experience. Write at least 250 words."
   ]
+ },
+ {
+  "id": "s4",
+  "k": "s",
+  "t": "要約 4：Charging drivers",
+  "p": [
+   "Read the article and summarize it in your own words in English. Use between 60 and 70 words.",
+   "In recent years, a growing number of cities have introduced a charge for driving into their central areas during busy hours. Drivers usually pay through cameras or electronic devices that recognize their cars automatically, so they do not need to stop. The idea is not completely new, but as traffic continues to increase around the world, more local governments are now considering whether to adopt it.",
+   "Those in favor say that the charge makes city centers more comfortable. When driving becomes more expensive, some people choose trains, buses or bicycles instead, which reduces traffic jams and allows ambulances and delivery trucks to move more quickly. In addition, the money collected from drivers can be spent on improving public transportation, for example by increasing the number of buses in the evening.",
+   "On the other hand, opponents argue that the charge places a heavy burden on people with low incomes. Those who live far from train stations or work at night often have no choice but to drive, while wealthy people can easily afford to pay. Owners of small shops are also concerned. They fear that customers will avoid the city center and go to large shopping malls in the suburbs, where parking is free."
+  ]
+ },
+ {
+  "id": "s5",
+  "k": "s",
+  "t": "要約 5：Online museum tours",
+  "p": [
+   "Read the article and summarize it in your own words in English. Use between 60 and 70 words.",
+   "Until recently, most museums asked visitors to come in person in order to see their collections. Today, however, many of them offer online tours, in which people can walk through the rooms on a screen and look closely at paintings or ancient objects. Some of these tours are free, while others include a live talk by an expert, and the number of museums providing them is rising steadily.",
+   "Many people welcome this change. Online tours give access to those who would otherwise never be able to visit, such as people living in distant countries or those who have difficulty walking. They are also valuable for schools. Teachers can show their students important works of art during a lesson without spending money on transportation, and they can return to the same work as many times as they like.",
+   "Nevertheless, some experts are not convinced. They point out that seeing an object on a screen is a very different experience, because viewers cannot feel its real size or notice how its surface changes in the light. They also worry about the financial effects. If people are satisfied with online tours, fewer of them may buy tickets, and museums could lose the income that they need to repair and protect their collections."
+  ]
+ },
+ {
+  "id": "a4",
+  "k": "a",
+  "t": "Task 1-4：Making paper (process)",
+  "p": [
+   "The diagram below shows how old paper is recycled to make new paper.",
+   "Summarise the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words."
+  ],
+  "g": {
+   "k": "steps",
+   "s": [
+    "Old paper is collected",
+    "Sorted by type",
+    "Mixed with water",
+    "Ink is removed",
+    "Pressed flat",
+    "Dried with hot rollers",
+    "Cut and packed",
+    "Sent to shops"
+   ]
+  }
+ },
+ {
+  "id": "a5",
+  "k": "a",
+  "t": "Task 1-5：A seaside village (maps)",
+  "p": [
+   "The maps below show a seaside village in 1990 and today.",
+   "Summarise the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words."
+  ],
+  "g": {
+   "k": "map"
+  }
  }
 ];
 // Kinds: name, minutes, least and most words, checks before sending.
@@ -369,6 +425,16 @@ document.querySelectorAll('#who button').forEach(b=>b.onclick=()=>{u=b.dataset.u
 function graph(g){const d=el('div');d.id='g';
  if(g.k==='table'){const t=el('table'),h=el('tr');h.append(el('th',''),...g.x.map(x=>el('th',x)));t.append(h,...g.s.map(([n,v])=>{const r=el('tr');r.append(el('th',n),...v.map(x=>el('td',x+'%')));return r}));d.append(t);return d}
  const N='http://www.w3.org/2000/svg',s=document.createElementNS(N,'svg'),C=['#1f5fa8','#d3622a','#2b8a57'],add=(t,a,x)=>{const e=document.createElementNS(N,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;s.append(e);return e};
+ s.setAttribute('role','img');s.setAttribute('aria-label',q.t);const box=(x,y,w,h,t,f)=>{add('rect',{x,y,width:w,height:h,rx:6,fill:f||'#fff',stroke:'#444','stroke-width':1.5});const l=t.split('\n');l.forEach((v,i)=>add('text',{x:x+w/2,y:y+h/2+5+(i-(l.length-1)/2)*17,'text-anchor':'middle'},v))};
+ if(g.k==='steps'){s.setAttribute('viewBox','0 0 560 330');
+  // Two across, read row by row; the arrows show the order.
+  g.s.forEach((t,i)=>{const r=Math.floor(i/2),x=i%2?300:30,y=10+r*80;box(x,y,230,50,(i+1)+'. '+t,'#e9f1fa');if(i<g.s.length-1)add('path',{d:i%2?`M300 ${y+50}L264 ${y+76}`:`M262 ${y+25}H294`,stroke:'#1c1a10','stroke-width':2,fill:'none'}),add('path',{d:i%2?`M260 ${y+79}l11 -1l-6 -9z`:`M298 ${y+25}l-10 -5v10z`,fill:'#1c1a10'})});
+  d.append(s);return d}
+ if(g.k==='map'){s.setAttribute('viewBox','0 0 560 660');[['1990',0],['Today',330]].forEach(([t,o],n)=>{add('text',{x:10,y:o+20,'font-weight':700,'font-size':17},t);add('rect',{x:10,y:o+30,width:540,height:280,fill:'#f4f1e4',stroke:'#444'});add('rect',{x:10,y:o+250,width:540,height:60,fill:'#bcd9ec',stroke:'#444'});add('text',{x:330,y:o+287},'Sea');
+   add('rect',{x:10,y:o+145,width:540,height:22,fill:'#cfcfcf'});add('text',{x:500,y:o+161,'text-anchor':'middle','font-size':13},'Road');
+   if(!n){box(30,o+45,150,85,'Farmland','#dcebc9');box(200,o+45,150,85,'Trees','#cfe5c4');box(370,o+45,160,85,'Houses');box(30,o+182,130,50,'Fish market');box(180,o+182,120,50,'Small shops');add('rect',{x:60,y:o+245,width:22,height:50,fill:'#a9825a'});add('text',{x:92,y:o+287},'Fishing port')}
+   else{box(30,o+45,150,85,'Hotel','#f6e0c8');box(200,o+45,70,85,'Trees','#cfe5c4');box(280,o+45,80,85,'Car\npark','#e2e2e2');box(370,o+45,160,85,'Houses');box(30,o+182,130,50,'Restaurants','#f6e0c8');box(180,o+182,120,50,'Small shops');box(390,o+182,140,50,'Swimming pool','#d6ecf7');add('rect',{x:60,y:o+245,width:22,height:50,fill:'#a9825a'});add('text',{x:92,y:o+287},'Port for tour boats')}
+   add('path',{d:`M528 ${o+6}l7 18h-14z`,fill:'#1c1a10'});add('text',{x:508,y:o+22},'N')});d.append(s);return d}
  s.setAttribute('viewBox','0 0 560 370');s.setAttribute('role','img');s.setAttribute('aria-label',q.t);const X0=48,X1=548,Y0=320,Y1=66,mx=g.y.at(-1),y=v=>Y0-(Y0-Y1)*v/mx;
  add('text',{x:6,y:50},g.u);g.y.forEach(v=>{add('line',{x1:X0,x2:X1,y1:y(v),y2:y(v),stroke:v?'#ddd':'#444'});add('text',{x:X0-8,y:y(v)+5,'text-anchor':'end'},v)});
  let lx=48;g.s.forEach(([n],i)=>{add('rect',{x:lx,y:10,width:14,height:14,fill:C[i]});add('text',{x:lx+20,y:22},n);lx+=50+n.length*8});
