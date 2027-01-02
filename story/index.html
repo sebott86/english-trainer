@@ -203,6 +203,7 @@ function run(){
  else if(step===1){s=T.talk;h='Speak: tell the story';$('tx').replaceChildren(...P({b:c.f}));$('nx').textContent='Finished';if(mr&&mr.state==='inactive')mr.start(1000)}
  else{s=reading?T.read:T.q;h='Question '+(step-1)+' of 4: '+(reading?hear?'listen':'read':'answer');if(reading&&(!hear||!plays))words=!hear;
   const p=document.createElement('p');p.id='q';p.textContent=words?c.q[step-2][0]:reading?'Listen to the question.':'Answer the question.';$('tx').replaceChildren(p);$('nx').textContent=reading?'Answer now':step===5?'Finish':'Next question'}
+ if(step>2){const n=document.createElement('p');n.className='s';n.lang='ja';n.textContent='ここからは絵を見ないで答えます。';$('tx').append(n)}
  const ask=hear&&step>1;$('hb').hidden=!ask;$('sw').hidden=words;$('rp').hidden=plays>2;$('rp').textContent='Play again ('+(3-plays-(ask&&reading?1:0))+')';$('rp').disabled=reading;au.onended=au.onerror=null;clearTimeout(wd);if(!au.paused&&step>1)au.pause();
  $('pic').hidden=step>2;$('ph').textContent=h;scrollTo(0,0);
  if(ask&&reading){plays++;clearInterval(tick);$('sc').textContent='';$('fl').style.width='100%';const at=step,fail=()=>{if(step!==at||!reading)return;clearTimeout(wd);hear=0;au.pause();$('msg').textContent='音声が流れなかったので、読む形に変えました。';run()};

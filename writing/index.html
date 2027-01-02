@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Writing</title>
+<link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png"><meta name="robots" content="noindex">
+<script src="../store.js"></script>
+<script src="../sync.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd84d,#1c1a10);--card:light-dark(#fffdf4,#2a2718);--ink:light-dark(#1c1a10,#fff6d6);--mute:light-dark(#5d5530,#bfb58c);--line:light-dark(#1c1a10,#6d6540);--go:light-dark(#d3322a,#ff7a6b);--on:light-dark(#fff,#2a0b07);--bar:light-dark(#1f6f8b,#7fd0ea)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif;overflow-x:clip}
+main{max-width:640px;margin:0 auto;padding:18px 16px 40px}
+h1{font-weight:800;font-size:34px;line-height:1.05;margin:4px 0 8px}h2{font-size:18px;margin:22px 0 8px}
+button,select,a.b{font:inherit;color:inherit}button,a.b{min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 18px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.go{background:var(--go);border-color:var(--go);color:var(--on)}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--bar);outline-offset:2px}
+.r{display:flex;flex-wrap:wrap;gap:8px}[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style>
+main.wide{max-width:1280px}.p{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin:0 0 12px}.p p{margin:0 0 10px}.p p:last-child{margin:0}
+#list button{width:100%;justify-content:space-between;text-align:left;margin-bottom:8px}#who button{min-width:90px;font-size:22px}.s{font-size:14px;color:var(--mute)}
+#top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-bottom:10px}#top b{font-size:22px;font-variant-numeric:tabular-nums}#top .ok{color:var(--bar)}
+#two{display:grid;gap:12px}@media(min-width:820px){#two{grid-template-columns:1fr 1fr}#two>div{height:calc(100vh - 150px);min-height:360px}#q{overflow:auto;margin:0}}
+#q{font:17px/1.6 Georgia,serif}#tx,#oq{width:100%;font:17px/1.6 system-ui,sans-serif;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;resize:vertical}#tx{height:100%;min-height:340px;display:block}#tx:focus-visible,#oq:focus-visible{outline:3px solid var(--bar);outline-offset:1px}
+#g{background:#fff;color:#1c1a10;border-radius:10px;padding:8px;margin:10px 0}#g table{border-collapse:collapse;width:100%;font:15px system-ui,sans-serif}#g th,#g td{border:1px solid #999;padding:6px;text-align:center}#g svg{display:block;width:100%;height:auto;font:14px system-ui,sans-serif}
+#out{white-space:pre-wrap;overflow-wrap:anywhere}#ck label{display:flex;gap:10px;align-items:center;min-height:44px}#ck input{width:22px;height:22px}
+</style>
+</head>
+<body><main id="m">
+<section id="home">
+<a id="menu" href="../" style="display:inline-block;margin:0 0 8px;color:inherit;min-height:32px">← Menu</a>
+<p id="tb" hidden lang="ja" style="margin:0 0 10px;padding:12px 14px;border-radius:12px;background:var(--ink);color:var(--bg)"><b>お試し用</b>：制限時間は1分です。結果は保存されず、シートにも送られません。</p>
+<h1>Writing</h1><p style="margin:0" lang="ja">パソコンで、本番と同じように打って書きます。時間と語数が出ます。つづりの自動の直しは、本番と同じように出ません。</p>
+<div id="wb"><h2>Who is practicing?</h2><div class="r" id="who"><button type="button" data-u="K">K</button><button type="button" data-u="A">A</button></div></div>
+<h2>Time</h2><div class="r" id="tm"><button type="button" data-t="1">With a time limit</button><button type="button" data-t="0">No limit</button></div>
+<p id="msg" role="status" style="min-height:1.5em;margin:4px 0"></p><div id="list" lang="ja"></div>
+</section>
+<section id="own" hidden><h1>Your own question</h1><p lang="ja">本や過去問の問題を書きます。例：「Cambridge 20 Test 3 Task 2」と、問題文。問題文もあると、直すときに役立ちます。</p><textarea id="oq" rows="7" aria-label="Question"></textarea><div class="r" style="margin-top:10px"><button class="go" type="button" id="og">Start</button><button type="button" id="ob">Back</button></div></section>
+<section id="play" hidden>
+<div id="top"><b id="clock" role="timer"></b><b id="wc"></b><span id="goal"></span><span style="flex:1"></span><button type="button" id="pz">Pause</button><button type="button" id="ag">Clear</button><button type="button" id="bk">Menu</button><button class="go" type="button" id="fin">Finish</button></div>
+<div id="two"><div id="q" class="p"></div><div><textarea id="tx" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" aria-label="Your answer" data-gramm="false"></textarea></div></div>
+</section>
+<section id="end" hidden><h1>Well done!</h1><p id="sum"></p>
+<h2>Check before you send</h2><div id="ck" class="p" lang="ja"></div>
+<div class="r"><button class="go" type="button" id="sv">Save and send</button><button type="button" id="ed">Go back and fix</button></div>
+<div id="dn" hidden><p id="st" role="status" lang="ja"></p><div class="r"><button type="button" id="cp">Copy</button><button type="button" id="dl">Save as a file</button><button type="button" id="hm">Back to questions</button></div><div id="out" class="p" style="margin-top:12px"></div></div></section>
+</main>
+<script>
+{
+const Q=[
+ {
+  "id": "s1",
+  "k": "s",
+  "t": "要約 1：Cashless shops",
+  "p": [
+   "Read the article and summarize it in your own words in English. Use between 60 and 70 words.",
+   "In many cities, a growing number of shops and restaurants no longer accept cash. Customers pay only by card or smartphone, and some stores have even removed their cash registers. This trend became stronger after many people began to avoid touching shared objects for health reasons. It is now common even in small cafes and markets, and some governments are actively encouraging it.",
+   "Supporters say that cashless payment makes business more efficient. Staff do not have to count money at the end of the day, so they can spend more time helping customers and keeping the store clean. It also improves safety. When there is no cash in a store, it is less likely to become the target of a robbery.",
+   "However, critics argue that the system is unfair to certain people. Some elderly people and visitors from abroad do not have a suitable card or smartphone, so they may be unable to buy what they need, including food and medicine. Critics also worry about technical problems. If the power goes out or the network stops working, shops cannot accept any payments and may have to close until the system is repaired."
+  ]
+ },
+ {
+  "id": "s2",
+  "k": "s",
+  "t": "要約 2：Wind farms at sea",
+  "p": [
+   "Read the article and summarize it in your own words in English. Use between 60 and 70 words.",
+   "As countries try to produce cleaner energy, many governments have started building large wind farms in the sea. These projects consist of dozens of tall turbines placed several kilometers from the coast. Because winds over the ocean are stronger and more regular than those on land, sea-based wind farms are expected to play a major role in future energy supplies, particularly in countries with limited land.",
+   "Supporters emphasize the advantages of this approach. Since the turbines are located far from homes, residents are not disturbed by noise, which has often caused opposition to wind farms on land. Moreover, constructing and maintaining the equipment requires many engineers, boat operators and other workers. This can bring new employment to coastal towns where traditional industries have declined.",
+   "Critics, on the other hand, question whether the benefits are worth the cost. Building in deep water demands special ships and materials, and repairs are difficult in bad weather, so the electricity produced can be more expensive than that from other sources. In addition, people in the fishing industry fear that the turbines will limit the areas where they can work and drive fish away, threatening their income."
+  ]
+ },
+ {
+  "id": "s3",
+  "k": "s",
+  "t": "要約 3：Open offices",
+  "p": [
+   "Read the article and summarize it in your own words in English. Use between 60 and 70 words.",
+   "Over the past few decades, many companies have replaced private rooms with open offices, where employees work together in one large space without walls. More recently, some firms have gone further by removing personal desks altogether, so that workers simply choose an available seat each morning and managers sit among their staff instead of in separate rooms.",
+   "Advocates of open offices claim that they encourage cooperation. When employees from different departments sit near one another, they exchange ideas and information more naturally, which can lead to creative solutions that might never emerge in formal meetings. Furthermore, such offices allow companies to reduce expenses, as having fewer walls and a smaller floor area means lower rent, heating and maintenance costs.",
+   "Nevertheless, opponents point out that open offices can harm both productivity and health. Constant conversations and telephone calls make it difficult for workers to concentrate on complex tasks, and some employees report feeling exhausted by the end of the day. Another concern is the spread of illness, since people share the same air and furniture, and a single sick worker may infect many colleagues, resulting in frequent absences throughout the year."
+  ]
+ },
+ {
+  "id": "o1",
+  "k": "o",
+  "t": "意見論述 1：AI tools",
+  "p": [
+   "Write an essay on the TOPIC. Use TWO of the POINTS. Structure: introduction, main body and conclusion. Length: 120–150 words.",
+   "TOPIC: Should students be allowed to use AI tools for their homework?",
+   "POINTS: Cost / Fairness / Learning / Time"
+  ]
+ },
+ {
+  "id": "o2",
+  "k": "o",
+  "t": "意見論述 2：The countryside",
+  "p": [
+   "Write an essay on the TOPIC. Use TWO of the POINTS. Structure: introduction, main body and conclusion. Length: 120–150 words.",
+   "TOPIC: Should governments do more to encourage people to live in the countryside?",
+   "POINTS: Economy / Environment / Health / Services"
+  ]
+ },
+ {
+  "id": "o3",
+  "k": "o",
+  "t": "意見論述 3：Working from home",
+  "p": [
+   "Write an essay on the TOPIC. Use TWO of the POINTS. Structure: introduction, main body and conclusion. Length: 120–150 words.",
+   "TOPIC: Agree or disagree: Companies should let their employees work from home",
+   "POINTS: Communication / Costs / Family life / Productivity"
+  ]
+ },
+ {
+  "id": "a1",
+  "k": "a",
+  "t": "Task 1-1：Getting to school (bar chart)",
+  "p": [
+   "The chart below shows how students in three cities travelled to school in 2020.",
+   "Summarise the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words."
+  ],
+  "g": {
+   "k": "bar",
+   "u": "% of students",
+   "x": [
+    "City A",
+    "City B",
+    "City C"
+   ],
+   "y": [
+    0,
+    20,
+    40,
+    60
+   ],
+   "s": [
+    [
+     "Walking",
+     [
+      45,
+      20,
+      10
+     ]
+    ],
+    [
+     "Bus or train",
+     [
+      35,
+      55,
+      30
+     ]
+    ],
+    [
+     "Car",
+     [
+      20,
+      25,
+      60
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "id": "a2",
+  "k": "a",
+  "t": "Task 1-2：Electricity (line graph)",
+  "p": [
+   "The graph below shows how much electricity one country produced from three sources between 1990 and 2020.",
+   "Summarise the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words."
+  ],
+  "g": {
+   "k": "line",
+   "u": "billion units",
+   "x": [
+    "1990",
+    "2000",
+    "2010",
+    "2020"
+   ],
+   "y": [
+    0,
+    20,
+    40,
+    60,
+    80
+   ],
+   "s": [
+    [
+     "Coal",
+     [
+      60,
+      70,
+      55,
+      25
+     ]
+    ],
+    [
+     "Gas",
+     [
+      20,
+      30,
+      45,
+      50
+     ]
+    ],
+    [
+     "Wind and solar",
+     [
+      0,
+      2,
+      15,
+      45
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "id": "a3",
+  "k": "a",
+  "t": "Task 1-3：Spending (table)",
+  "p": [
+   "The table below shows how families in four countries spent their money in 2015. The figures are percentages of total spending.",
+   "Summarise the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words."
+  ],
+  "g": {
+   "k": "table",
+   "x": [
+    "Food",
+    "Housing",
+    "Transport",
+    "Free time",
+    "Other"
+   ],
+   "s": [
+    [
+     "Country A",
+     [
+      32,
+      25,
+      12,
+      6,
+      25
+     ]
+    ],
+    [
+     "Country B",
+     [
+      15,
+      35,
+      16,
+      14,
+      20
+     ]
+    ],
+    [
+     "Country C",
+     [
+      22,
+      22,
+      20,
+      10,
+      26
+     ]
+    ],
+    [
+     "Country D",
+     [
+      12,
+      30,
+      15,
+      20,
+      23
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "id": "b1",
+  "k": "b",
+  "t": "Task 2-1：School sports",
+  "p": [
+   "Some people think that all students should take part in sports at school every day.",
+   "To what extent do you agree or disagree?",
+   "Give reasons for your answer and include any relevant examples from your own knowledge or experience. Write at least 250 words."
+  ]
+ },
+ {
+  "id": "b2",
+  "k": "b",
+  "t": "Task 2-2：Shopping online",
+  "p": [
+   "Some people prefer to buy things online, while others think it is better to go to real shops.",
+   "Discuss both views and give your own opinion.",
+   "Give reasons for your answer and include any relevant examples from your own knowledge or experience. Write at least 250 words."
+  ]
+ },
+ {
+  "id": "b3",
+  "k": "b",
+  "t": "Task 2-3：Studying abroad",
+  "p": [
+   "More and more teenagers go to study in another country before they enter university.",
+   "Do the advantages of this outweigh the disadvantages?",
+   "Give reasons for your answer and include any relevant examples from your own knowledge or experience. Write at least 250 words."
+  ]
+ },
+ {
+  "id": "b4",
+  "k": "b",
+  "t": "Task 2-4：Food waste",
+  "p": [
+   "In many countries, a large amount of food is thrown away every day.",
+   "What are the causes of this problem? What can be done to solve it?",
+   "Give reasons for your answer and include any relevant examples from your own knowledge or experience. Write at least 250 words."
+  ]
+ }
+];
+// Kinds: name, minutes, least and most words, checks before sending.
+const KD={s:['準1級 要約',15,60,70,['60〜70語に入っている','自分の言葉に言い換えた','1つ目の段落、良い点、悪い点の順になっている','自分の意見を書いていない']],
+o:['準1級 意見論述',25,120,150,['120〜150語に入っている','POINTSを2つ使った','導入と結論の意見が同じ','理由ごとに説明か例がある']],
+a:['IELTS Task 1',20,150,0,['150語以上ある','Overall の段落がある','数字がグラフと合っている','比べる文が2つ以上ある','理由や意見を書いていない']],
+b:['IELTS Task 2',40,250,0,['250語以上ある','聞かれたことに全部答えた','導入と結論の意見が同じ','理由ごとに、具体的な例がある','段落が分かれている']]};
+const test=location.hash==='#test',KEY='write-ka-v1',$=i=>document.getElementById(i);
+let mem=null;const J=()=>{if(test)return mem||{};try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}},W=d=>{if(test){mem=d;return}try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}};
+let u=new URLSearchParams(location.search).get('u'),lim=1,q=null,sec=0,pz=false,on=0,keys=0,act=0,lastK=0,len=0,sent='',sure=0;
+if(test&&!u)u='K';if(u!=='K'&&u!=='A')u='';else{$('wb').hidden=true;$('menu').href='../'+u.toLowerCase()+'/'}$('tb').hidden=!test;
+const show=i=>{for(const s of ['home','own','play','end'])$(s).hidden=s!==i;$('m').className=i==='play'?'wide':'';scrollTo(0,0)};
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const count=t=>(t.match(/[^\s]+/g)||[]).filter(w=>/[A-Za-z0-9]/.test(w)).length,mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const me=()=>{const d=J();d[u]??={};d[u].d??={};d[u].n??={};return d};
+function home(){on=0;const d=u?me()[u]:{d:{},n:{}};
+ document.querySelectorAll('#who button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===u));document.querySelectorAll('#tm button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===lim));
+ $('list').replaceChildren(...Object.entries(KD).flatMap(([k,v])=>[el('h2',v[0]+'（'+v[1]+'分、'+(v[3]?v[2]+'〜'+v[3]+'語':v[2]+'語以上')+'）'),...[...Q.filter(x=>x.k===k),{id:'x'+k,k,t:'本や過去問の問題を書く',own:1}].map(x=>{const b=el('button');b.type='button';b.append(x.t,el('span',d.d[x.id]?'Draft':d.n[x.id]?'Done '+d.n[x.id]:x.own?'':'New'));b.onclick=()=>open(x);return b})]));show('home')}
+function open(x){if(!u){$('msg').textContent='Choose K or A first.';scrollTo(0,0);return}$('msg').textContent='';q=x;const dr=me()[u].d[x.id];
+ if(x.own&&!(dr&&dr.q)){$('oq').value='';show('own');$('oq').focus();return}go(dr)}
+function go(dr){const k=KD[q.k];if(q.own)q.p=(dr&&dr.q||$('oq').value.trim()).split('\n').filter(Boolean);sec=dr?dr.s:0;keys=dr&&dr.k||0;act=dr&&dr.a||0;lastK=0;pz=false;sure=0;$('pz').textContent='Pause';$('ag').textContent='Clear';
+ $('tx').readOnly=false;$('tx').value=dr?dr.t:'';len=$('tx').value.length;$('q').replaceChildren(el('b',k[0]),...q.p.map(t=>el('p',t)));if(q.g)$('q').append(graph(q.g));
+ $('goal').textContent=k[3]?k[2]+'–'+k[3]+' words':'at least '+k[2]+' words';show('play');draw();$('tx').focus();on=1}
+const total=()=>test?60:KD[q.k][1]*60;
+function draw(){const n=count($('tx').value),k=KD[q.k],l=total()-sec;$('wc').textContent=n+(n===1?' word':' words');$('wc').className=n>=k[2]&&(!k[3]||n<=k[3])?'ok':'';$('clock').textContent=lim?(l>=0?mmss(l)+' left':'Time is up (+'+mmss(-l)+')'):mmss(sec);$('clock').style.color=lim&&l<0?'var(--go)':''}
+function keep(){if(!q||!u)return;const d=me(),t=$('tx').value;if(t.trim())d[u].d[q.id]={t,s:sec,k:keys,a:act,q:q.own?q.p.join('\n'):undefined};else delete d[u].d[q.id];W(d)}
+setInterval(()=>{if(!on||pz)return;sec++;draw();if(sec%5===0)keep()},1000);
+// Typing speed: only the time between keys counts, and a gap of 2 seconds or more is thinking, not typing.
+$('tx').oninput=()=>{const now=Date.now(),n=$('tx').value.length,g=now-lastK;if(n-len===1){if(g<2000){keys++;act+=g}}lastK=now;len=n;draw()};
+addEventListener('pagehide',()=>on&&keep());document.addEventListener('visibilitychange',()=>{if(document.hidden&&on)keep()});
+$('pz').onclick=()=>{pz=!pz;$('pz').textContent=pz?'Resume':'Pause';$('tx').readOnly=pz;if(!pz)$('tx').focus()};
+$('ag').onclick=()=>{if(!sure){sure=1;$('ag').textContent='Clear all? Press again';setTimeout(()=>{sure=0;$('ag').textContent='Clear'},4000);return}sure=0;$('ag').textContent='Clear';$('tx').value='';sec=keys=act=len=0;keep();draw();$('tx').focus()};
+$('bk').onclick=()=>{keep();home()};
+$('fin').onclick=()=>{const t=$('tx').value.trim();if(!t){$('tx').focus();return}on=0;keep();const n=count(t),sp=act>15000?Math.round(keys/5/(act/60000)):0;
+ $('sum').textContent=n+' words, '+mmss(sec)+(sp?', typing speed about '+sp+' words a minute':'');$('ck').replaceChildren(...KD[q.k][4].map(c=>{const l=el('label'),i=el('input');i.type='checkbox';l.append(i,c);return l}));$('sv').parentElement.hidden=false;$('dn').hidden=true;show('end')};
+$('ed').onclick=()=>{show('play');$('tx').focus();on=1;draw()};
+$('sv').onclick=()=>{const t=$('tx').value.trim(),n=count(t),d=me(),c=d[u].n[q.id]=(d[u].n[q.id]||0)+1,sp=act>15000?Math.round(keys/5/(act/60000)):0,un=[...$('ck').querySelectorAll('label')].filter(l=>!l.firstChild.checked).map(l=>l.textContent);
+ delete d[u].d[q.id];W(d);const name=q.own?KD[q.k][0]+'：'+q.p[0]:q.t,info=(lim?'':'制限なし・')+'かかった時間 '+mmss(sec)+(sp?'・1分に'+sp+'語':'');
+ const body=(q.own&&q.p.length>1?'[Question] '+q.p.join(' ')+'\n\n':'')+t+(un.length?'\n\n[未チェック] '+un.join(' / '):'');
+ sent=u+' '+name+'\n'+new Date().toLocaleDateString('ja-JP')+' '+n+'語、'+info+'\n\n'+body;
+ // One cell of the sheet takes 3000 letters, so a long answer goes in parts.
+ const pt=body.match(/[\s\S]{1,2800}/g);if(window.sync&&!test)pt.forEach((b,i)=>sync.add({u,app:'Writing',item:(name+(pt.length>1?' ('+(i+1)+'/'+pt.length+')':'')).slice(0,200),mode:c+'回目・'+info,res:n+'語',more:b}));
+ $('sv').parentElement.hidden=true;$('out').textContent=sent;$('st').textContent=test?'お試しなので、どこにも送っていません。':window.sync&&sync.on()?'シートに送りました。お父さんに「書いたよ」と伝えてください。':'このパソコンは、まだシートにつながっていません。Copyを押して、文をお父さんに送ってください。メニューで合言葉を1回入れると、次からは自動で送られます（今回の分も送られます）。';$('dn').hidden=false;$('dn').scrollIntoView()};
+$('cp').onclick=()=>{const f=()=>{const r=document.createRange();r.selectNodeContents($('out'));getSelection().removeAllRanges();getSelection().addRange(r);$('cp').textContent='Selected. Copy it now'};navigator.clipboard?navigator.clipboard.writeText(sent).then(()=>{$('cp').textContent='Copied';setTimeout(()=>$('cp').textContent='Copy',2000)},f):f()};
+$('dl').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([sent],{type:'text/plain'}));a.download='writing-'+u+'-'+q.id+'-'+new Date().toLocaleDateString('sv')+'.txt';a.click()};
+$('hm').onclick=home;$('ob').onclick=home;$('og').onclick=()=>{if($('oq').value.trim())go(null);else $('oq').focus()};
+document.querySelectorAll('#who button').forEach(b=>b.onclick=()=>{u=b.dataset.u;$('msg').textContent='';home()});document.querySelectorAll('#tm button').forEach(b=>b.onclick=()=>{lim=+b.dataset.t;home()});
+function graph(g){const d=el('div');d.id='g';
+ if(g.k==='table'){const t=el('table'),h=el('tr');h.append(el('th',''),...g.x.map(x=>el('th',x)));t.append(h,...g.s.map(([n,v])=>{const r=el('tr');r.append(el('th',n),...v.map(x=>el('td',x+'%')));return r}));d.append(t);return d}
+ const N='http://www.w3.org/2000/svg',s=document.createElementNS(N,'svg'),C=['#1f5fa8','#d3622a','#2b8a57'],add=(t,a,x)=>{const e=document.createElementNS(N,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;s.append(e);return e};
+ s.setAttribute('viewBox','0 0 560 370');s.setAttribute('role','img');s.setAttribute('aria-label',q.t);const X0=48,X1=548,Y0=320,Y1=66,mx=g.y.at(-1),y=v=>Y0-(Y0-Y1)*v/mx;
+ add('text',{x:6,y:50},g.u);g.y.forEach(v=>{add('line',{x1:X0,x2:X1,y1:y(v),y2:y(v),stroke:v?'#ddd':'#444'});add('text',{x:X0-8,y:y(v)+5,'text-anchor':'end'},v)});
+ let lx=48;g.s.forEach(([n],i)=>{add('rect',{x:lx,y:10,width:14,height:14,fill:C[i]});add('text',{x:lx+20,y:22},n);lx+=50+n.length*8});
+ const w=(X1-X0)/g.x.length;g.x.forEach((n,i)=>add('text',{x:X0+w*(i+.5),y:Y0+24,'text-anchor':'middle'},n));
+ g.s.forEach(([n,v],j)=>{if(g.k==='bar')v.forEach((a,i)=>{const x=X0+w*i+w*.14+j*w*.24;add('rect',{x:x+1,y:y(a),width:w*.24-3,height:Y0-y(a),fill:C[j]});add('text',{x:x+w*.12,y:y(a)-5,'text-anchor':'middle','font-size':13},a)});
+  else{add('polyline',{points:v.map((a,i)=>X0+w*(i+.5)+','+y(a)).join(' '),fill:'none',stroke:C[j],'stroke-width':3});v.forEach((a,i)=>add('circle',{cx:X0+w*(i+.5),cy:y(a),r:5,fill:C[j]}))}});
+ d.append(s);return d}
+home();recordStore.ready.then(()=>{if(!$('home').hidden)home()});
+}
+</script></body></html>

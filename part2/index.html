@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IELTS Part 2</title>
+<link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="robots" content="noindex">
+<script src="../store.js"></script>
+<script src="../sync.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd84d,#1c1a10);--card:light-dark(#fffdf4,#2a2718);--ink:light-dark(#1c1a10,#fff6d6);--mute:light-dark(#5d5530,#bfb58c);--line:light-dark(#1c1a10,#6d6540);--go:light-dark(#d3322a,#ff7a6b);--on:light-dark(#fff,#2a0b07);--bar:light-dark(#1f6f8b,#7fd0ea)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif;overflow-x:clip}
+main{max-width:640px;margin:0 auto;padding:18px 16px 40px}
+h1{font-weight:800;font-size:34px;line-height:1.05;margin:4px 0 8px}h2{font-size:18px;margin:22px 0 8px}
+button,select,a.b{font:inherit;color:inherit}button,a.b{min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 18px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.go{background:var(--go);border-color:var(--go);color:var(--on)}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--bar);outline-offset:2px}
+.r{display:flex;flex-wrap:wrap;gap:8px}[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style>
+.p{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin:0 0 12px}.p p{margin:0 0 8px}.p p:last-child{margin:0}
+.w{width:100%;margin-bottom:10px}#cards button{justify-content:space-between;width:100%;margin-bottom:8px;text-align:left}#who button{min-width:90px;font-size:22px}
+#top{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0 10px}#tr{height:14px;border-radius:7px;background:color-mix(in srgb,var(--ink) 15%,transparent);overflow:hidden}#fl{height:100%;width:100%;background:var(--bar)}
+#pic{display:block;width:100%;height:auto;border-radius:10px;background:#fff}#q{font-weight:800;font-size:clamp(22px,6vw,30px);line-height:1.3;margin:0}
+#ck button{width:100%;justify-content:flex-start;text-align:left;margin-bottom:8px;font-weight:400;padding:10px 14px}#ck button[aria-pressed=true]{background:var(--go);border-color:var(--go);color:var(--on)}
+audio{width:100%;margin-bottom:8px}details{margin-bottom:10px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.s{font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body><main>
+<section id="home">
+<a id="menu" href="../" style="display:inline-block;margin:0 0 8px;color:inherit;min-height:32px">← Menu</a>
+<p id="tb" hidden lang="ja" style="margin:0 0 10px;padding:12px 14px;border-radius:12px;background:var(--ink);color:var(--bg)"><b>お試し用</b>：短くしてあります（準備5秒、話す15秒、Part 3の答えは15秒）。結果は保存されず、シートにも送られません。</p><h1>IELTS Part 2</h1><p style="margin:0" lang="ja">IELTS Speakingの流れです。カードを見て1分で準備し、2分で話します。続けて、Part 3の質問に3つ答えます。メモ用の紙とペンを用意してください。</p>
+<div id="wb"><h2>Who is practicing?</h2><div class="r" id="who"><button type="button" data-u="K">K</button><button type="button" data-u="A">A</button></div></div>
+<h2>Recording</h2><div class="r" id="rc"><button type="button" data-r="1">Record here</button><button type="button" data-r="0">No recording</button></div>
+<p class="s" lang="ja" style="margin:6px 0 0">「Record here」は、この画面で録音します。最後に聞き直せます。録音はどこにも送られず、画面を閉じると消えます。</p>
+<h2>Part 3 questions</h2><div class="r" id="hr"><button type="button" data-h="1">Listen</button><button type="button" data-h="0">Read</button><button type="button" data-h="2">Part 2 only</button></div>
+<p class="s" lang="ja" style="margin:6px 0 0">「Listen」は本番と同じで、質問を聞いて答えます。難しければ「Read」を選びます。時間がない日は「Part 2 only」で、3分で終わります。</p>
+<h2>Choose a card</h2><div id="cards"></div><p id="msg" role="status" style="min-height:1.5em;margin:4px 0"></p>
+<details class="p"><summary>話し方のこつ</summary><div lang="ja"><p><b>準備の1分</b>：4つの点に、単語だけを2つか3つずつメモします。文は書きません。</p><p><b>話すとき</b>：1つの点を30秒ぐらい話します。3つ目の点で「実際にあった話」を1つ入れると、長く話せます。</p><p><b>止まったとき</b>：What I remember most is ... / At that time, I felt ... because ... / Before that, I had never ... のどれかで続けます。</p><p><b>Part 3</b>：「私」ではなく「人々」の話をします。答え → 理由 → 例の順で3〜5文です。</p><p><b>作り話でもかまいません。</b>見られるのは英語で、内容が本当かどうかではありません。</p></div></details>
+</section>
+<section id="play" hidden>
+<div id="top"><div style="display:flex;justify-content:space-between;align-items:end;margin-bottom:6px"><b id="ph"></b><b id="sc"></b></div><div id="tr"><div id="fl"></div></div></div>
+<div class="p" id="tx"></div><button class="w" type="button" id="hh">Show hints</button><div class="p" id="hx" hidden lang="en"></div><div class="r" id="hb" hidden style="margin-bottom:12px"><button type="button" id="rp"></button><button type="button" id="sw">Show the words</button></div>
+<div class="r" style="margin-top:12px"><button class="go" type="button" id="nx" style="flex:1">Next</button><button type="button" id="st">Stop</button></div>
+</section>
+<section id="end" hidden>
+<h1>Well done!</h1>
+<div id="au" hidden><h2>Your recording</h2><audio id="ad" controls></audio><div class="r"><button type="button" id="sh">Share the recording</button></div><p class="s" lang="ja" id="shm" role="status"></p></div>
+<p id="no" hidden lang="ja">録音が残りませんでした。次からはボイスメモを使ってください。</p>
+<h2>Check yourself</h2><p lang="ja" style="margin:0 0 10px">できなかったものを押して、Saveを押します。全部できたら、そのままSaveです。</p><div id="ck" lang="ja"></div>
+<button class="go w" type="button" id="sv">Save</button>
+<div id="ans" hidden><h2>Sample answers</h2><p class="s" lang="ja">一つの例です。同じでなくてかまいません。音声を聞き、使いたい表現を2つ選んで、声に出して読みます。</p><div id="al" style="margin-top:12px"></div><button class="w" type="button" id="bk">Back to cards</button></div>
+</section>
+</main>
+<script>
+{
+// Each card: title, card text, points, hints for each point, sample talk, Part 3 questions with sample answers.
+const C=[
+ {
+  "t": "A place in your city",
+  "c": "Describe a place in your city that you like to visit.",
+  "b": [
+   "where it is",
+   "how often you go there",
+   "what you do there",
+   "and explain why you like this place."
+  ],
+  "h": [
+   "Is it near your home? How do you get there? What can you see?",
+   "Who do you go with? When was the first time?",
+   "Tell one story: what happened the last time you went?",
+   "How do you feel there? Is it different from other places?"
+  ],
+  "n": [
+   "I'd like to talk about a large park near the sea. It's in the east of Singapore, about twenty minutes from my home by bus. It's a long, narrow park, so you can walk beside the beach for hours.",
+   "I go there about twice a month, usually on Sunday mornings with my family. We started going when we first moved here, because my parents wanted to find somewhere green.",
+   "Most of the time, we rent bicycles and ride along the path. After that, we have lunch at the food centre by the beach. What I remember most is a day last year when it suddenly started raining. We had no umbrellas, so we ran under a big tree and waited for almost an hour. At first I was annoyed, but then we began telling funny stories, and it became one of my best memories.",
+   "The reason I like this place is that I can forget about school there. The city is always busy and noisy, but in the park I can hear the waves. I also like watching the ships far away and imagining where they are going. If a friend visited me from Japan, it's the first place I would show them."
+  ],
+  "q": [
+   [
+    "Why are parks important in big cities?",
+    "One reason is that people need a place to relax. Many people in cities live in small apartments, so a park is like a shared garden. Another reason is health. For example, in the evening you can see many people running or doing exercise together."
+   ],
+   [
+    "How have the places where people spend their free time changed?",
+    "In the past, I think people spent more time outside, because there were fewer things to do at home. But now, many people stay inside and use their phones, or they go to shopping malls. Malls are popular because they are cool and have everything in one place."
+   ],
+   [
+    "Should governments spend more money on parks or on shopping areas?",
+    "It depends on the city, but I think parks should come first. Companies will build shopping areas because they can make money, but parks don't make money. If the government doesn't protect green places, they will probably disappear."
+   ]
+  ]
+ },
+ {
+  "t": "A person in your family",
+  "c": "Describe a person in your family who you enjoy spending time with.",
+  "b": [
+   "who this person is",
+   "what he or she is like",
+   "what you do together",
+   "and explain why you enjoy spending time with this person."
+  ],
+  "h": [
+   "How old? Where does he or she live?",
+   "Give two words about the person, and an example for each.",
+   "Tell one story: something you did together and what happened.",
+   "What have you learned from this person?"
+  ],
+  "n": [
+   "I'm going to talk about my grandfather. He's over seventy, and he lives in a small town in Japan. I can only see him once or twice a year, so every visit is special.",
+   "He's very patient and also quite funny. For example, when I was small, I broke one of his favourite cups. I thought he would be angry, but he just said the cup was tired and wanted to sleep. He always finds a way to make people laugh.",
+   "When I visit him, we usually go fishing early in the morning. I remember one summer when we sat by the river for three hours and caught nothing at all. I wanted to go home, but he told me to listen to the birds and enjoy the quiet. Just before we left, I caught a tiny fish, and he was more excited than I was. We took a photo, and it's still on his wall.",
+   "I enjoy spending time with him because he never hurries. At school, I'm always thinking about the next test or the next lesson, but with him I can slow down. He has also taught me that waiting is not a waste of time. I hope I can visit him again during the next long holiday."
+  ],
+  "q": [
+   [
+    "What can young people learn from older people?",
+    "I think they can learn from older people's experience. Older people have lived through difficult times, so they know how to solve problems calmly. For example, they can teach us how to cook simple food or how to save money."
+   ],
+   [
+    "Do families spend less time together now than in the past?",
+    "Yes, I think so. Parents often work until late, and children go to cram schools, so it's hard to eat dinner at the same time. Also, even when they're in the same room, everyone may be looking at their own phone."
+   ],
+   [
+    "Is it better for children to grow up in a big family or a small one?",
+    "Both have good points, but I prefer a big family. Children can learn to share and to listen to other people. On the other hand, in a small family, parents have more time for each child, so it depends on the parents too."
+   ]
+  ]
+ },
+ {
+  "t": "Something you learned",
+  "c": "Describe a skill that took you a long time to learn.",
+  "b": [
+   "what the skill was",
+   "when you started learning it",
+   "how you practised",
+   "and explain how you felt when you could finally do it."
+  ],
+  "h": [
+   "Why did you want to learn it?",
+   "What was difficult at first?",
+   "Tell one story: a time you failed or wanted to stop.",
+   "What changed after you learned it? Do you still do it?"
+  ],
+  "n": [
+   "I'd like to describe how I learned to swim properly. It may sound easy, but it took me almost two years. I wanted to learn because my friends often went to the pool, and I could only stand in the shallow part.",
+   "I started when I was nine years old. At first, the hardest thing was breathing. I was afraid of putting my face in the water, and I always swallowed a lot of it.",
+   "I had a lesson every Saturday, and I also practised with my father. He told me to count to three before each breath, and that helped me a lot. However, I didn't improve quickly. I remember one test when I had to swim twenty-five metres, and I stopped after about ten. Some younger children passed, so I felt embarrassed and told my mother that I wanted to quit. She said I could stop after one more month, so I kept going.",
+   "In that last month, I suddenly finished the whole twenty-five metres. I was so surprised that I looked back to check the distance. I felt proud, because nobody had done it for me. Since then, when I start something difficult, I remember that day and tell myself to continue a little longer."
+  ],
+  "q": [
+   [
+    "Is it easier to learn new skills when you are young?",
+    "In general, yes. Young people have more free time, and they aren't so afraid of making mistakes. However, adults often know why they want to learn something, so they may practise more seriously."
+   ],
+   [
+    "What skills do you think will be important in the future?",
+    "I think communication will be very important. Computers can do many jobs now, such as translating or making simple pictures, but they can't really understand people's feelings. So people who can listen and work in a team will always be needed."
+   ],
+   [
+    "Should schools teach practical skills such as cooking?",
+    "Yes, they should. Everyone has to eat every day, so cooking is useful for all students. If students learn to cook, they'll also understand more about health. I think one lesson a week would be enough."
+   ]
+  ]
+ },
+ {
+  "t": "A journey to remember",
+  "c": "Describe a trip that you remember well.",
+  "b": [
+   "where you went",
+   "who you went with",
+   "what you did there",
+   "and explain why you remember this trip so well."
+  ],
+  "h": [
+   "When was it? How did you get there? How long did you stay?",
+   "Whose idea was it? What did you plan?",
+   "Tell one story: something unexpected that happened.",
+   "What did you feel at that time? What do you think about it now?"
+  ],
+  "n": [
+   "I'm going to talk about a trip to Hokkaido, in the north of Japan. I went there two winters ago and stayed for five days. We took a plane first, and then a long train ride through the snow.",
+   "I went with my parents and my brother and sister. We live in a hot country, so the trip was my father's idea. He wanted us to see real snow again.",
+   "We did a lot of things there, such as skiing and eating fresh seafood. But the thing I remember best wasn't in our plan. On the third day, there was a heavy snowstorm, and all the trains stopped. We had to stay at a small station with about twenty other people. An old woman gave us some hot tea and rice balls, and a little boy taught us a card game. We waited there for nearly four hours, but it didn't feel so long.",
+   "I remember this trip so well because of the kind people at that station. Before that, I thought a good trip meant seeing famous places. But now, I think meeting people is just as important. I don't know their names, but if I had the chance, I'd like to go back and thank them."
+  ],
+  "q": [
+   [
+    "Why do people like to travel?",
+    "One reason is that they want to take a break from their daily life. Another reason is that they can learn something new. For example, when you visit another country, you notice small differences in food or manners, and that's really interesting."
+   ],
+   [
+    "Is tourism always good for local people?",
+    "Not always. Tourism brings money and jobs, which is a good thing. But if too many tourists come, the streets become crowded and prices go up. So I think there should be a limit on the number of visitors in some places."
+   ],
+   [
+    "Do you think people will travel more or less in the future?",
+    "I think they'll travel more, because flights are easier to book than before. However, some people are worried about the environment. Maybe more people will choose trains, or they'll take fewer trips but stay longer."
+   ]
+  ]
+ },
+ {
+  "t": "Useful technology",
+  "c": "Describe a piece of technology that you find useful.",
+  "b": [
+   "what it is",
+   "when you got it or first used it",
+   "what you use it for",
+   "and explain why it is useful for you."
+  ],
+  "h": [
+   "What does it look like? Can you explain it to someone who has never seen it?",
+   "Did you buy it, or did someone give it to you?",
+   "Tell one story: a time it really helped you.",
+   "What would happen without it? Is there a bad point?"
+  ],
+  "n": [
+   "I'd like to talk about my electronic dictionary. It's about the size of a small book, and it has a keyboard and a screen. It may look a little old now, because most people use their phones instead.",
+   "My parents gave it to me when I entered junior high school. At that time, I had hoped for a game, so to be honest I wasn't very excited.",
+   "I mostly use it when I read English. I can look up a word in a few seconds, and it also shows me example sentences. One day, I had to give a short speech at school, and I didn't know how to say one of the words. I listened to the sound on my dictionary again and again the night before. The next day, my teacher said my pronunciation was very clear, and I was really happy.",
+   "The main reason it's useful is that it has no messages or videos. When I use my phone to study, I soon start watching something else. With the dictionary, I can only do one thing, so I can concentrate. If I lost it, I could use a free app, but I think I would study less. It's simple, and that's why I like it."
+  ],
+  "q": [
+   [
+    "How has technology changed the way students learn?",
+    "It has changed a lot. In the past, students had to go to a library to find information, but now they can search online in a few seconds. Also, they can watch lessons by teachers in other countries, which is very helpful."
+   ],
+   [
+    "Do young people depend too much on their phones?",
+    "Yes, I think many of them do. Some people check their phones even while they're eating or walking. I think it's a problem, because they don't notice what is happening around them. A simple rule, such as no phones at dinner, might help."
+   ],
+   [
+    "Is it difficult for older people to use new technology?",
+    "For some of them, yes. They didn't grow up with it, and the letters on the screen may be too small. But many older people can use it well if someone teaches them slowly. So young people should help their grandparents."
+   ]
+  ]
+ },
+ {
+  "t": "Helping someone",
+  "c": "Describe a time when you helped someone.",
+  "b": [
+   "who you helped",
+   "what the problem was",
+   "how you helped",
+   "and explain how you felt afterwards."
+  ],
+  "h": [
+   "Where were you? Did you know the person?",
+   "Why couldn't the person do it alone?",
+   "Tell it step by step: first, then, in the end.",
+   "What did the person say? Would you do it again?"
+  ],
+  "n": [
+   "I'm going to talk about a time when I helped a tourist at a train station. It was about a year ago, and I was on my way home from school. I had never met him before.",
+   "He was an elderly man from Japan, and he was standing in front of a ticket machine. He looked very worried. Later he told me that he had left his group to buy some water, and then he couldn't find them again. He didn't speak English, so he couldn't ask the station staff.",
+   "I was nervous, but I asked him in Japanese if he was all right. First, we looked at the paper in his bag and found the name of his hotel. Then I spoke to a member of staff and explained the situation in English. My English wasn't perfect, but she understood me and called the hotel. We waited together for about thirty minutes, and in the end, his guide came running to the station.",
+   "The man held my hands and thanked me many times. I felt a little shy, but I was also really happy. Before that, I had only used English in lessons and tests. That day, I realised that it can help people in real life. I think that's one of the reasons I want to keep studying it."
+  ],
+  "q": [
+   [
+    "Why do some people not help others, even when they see a problem?",
+    "One reason is that they feel shy or afraid of making a mistake. Another reason is that they think someone else will help. I think people are not always cold. They just don't know what to do."
+   ],
+   [
+    "Should students do volunteer work at school?",
+    "I think it's a good idea, because students can meet different kinds of people. For example, they could visit elderly people or clean a beach. But if schools force them to do it, some students may not enjoy it, so they should be able to choose the activity."
+   ],
+   [
+    "Do people in cities help each other less than people in small towns?",
+    "Maybe they do. In small towns, people know their neighbours, so it's natural to help. In cities, people are busy and often don't know who lives next door. However, when there's an accident, many people in cities do try to help."
+   ]
+  ]
+ },
+ {
+  "t": "A book, film or show",
+  "c": "Describe a book, film or TV show that you enjoyed.",
+  "b": [
+   "what it was",
+   "when you read or watched it",
+   "what it was about",
+   "and explain why you enjoyed it."
+  ],
+  "h": [
+   "What kind of story is it? Who made it popular?",
+   "Who told you about it? Who were you with?",
+   "Tell the story in three sentences: who, what problem, what happened.",
+   "Which part did you like best? Who would you recommend it to?"
+  ],
+  "n": [
+   "I'd like to talk about a film about a young cook. I've forgotten the exact title in English, but it's a Japanese film, and it's a kind of comedy. It wasn't very famous, but my friends and I loved it.",
+   "I watched it during the last summer holidays. My cousin told me it was funny, so we watched it together at her house with a big bag of popcorn.",
+   "The story is about a boy who has to take over his family's restaurant because his father is in hospital. The problem is that he can't cook at all. At first, all the customers complain, and some of them leave without eating. Then an old customer starts to teach him, one dish at a time. In the end, he makes a simple egg dish for his father, and his father cries because it tastes like his own cooking.",
+   "I enjoyed this film because the boy wasn't a hero. He made the same mistakes again and again, just like me. The scene I like best is when he practises cutting onions alone at night. Nobody is watching him, but he doesn't stop. It made me laugh, but it also made me think about my own parents. I'd recommend it to anyone who feels tired of working hard."
+  ],
+  "q": [
+   [
+    "Why do people enjoy watching films together?",
+    "I think it's because they can share their feelings. When everyone laughs at the same time, it feels more fun. Also, after the film, they can talk about it. If you watch alone, you can't do that."
+   ],
+   [
+    "Do you think reading books is still important for young people?",
+    "Yes, I do. Videos give us pictures, so we don't have to imagine much. But when we read, we have to make the pictures in our own mind. Reading also helps us learn new words, which is useful for studying."
+   ],
+   [
+    "Will cinemas disappear in the future?",
+    "I don't think they'll disappear completely, but there will be fewer of them. Many people watch films at home because it's cheap and easy. However, a big screen and loud sound are special, so people will still go for popular films."
+   ]
+  ]
+ },
+ {
+  "t": "A special meal",
+  "c": "Describe a meal that was special to you.",
+  "b": [
+   "when and where you had it",
+   "who you were with",
+   "what you ate",
+   "and explain why this meal was special."
+  ],
+  "h": [
+   "Was it at home or in a restaurant? What did the place look like?",
+   "Why did you eat together that day?",
+   "How did it taste, smell and look? Who made it?",
+   "What did people say? What do you remember when you eat it now?"
+  ],
+  "n": [
+   "I'm going to describe a dinner I had on my last night in Japan, before I moved to Singapore. It was at my grandmother's house, in a small room with an old wooden table.",
+   "There were eight of us: my grandparents, my parents, my brother and sister, and my aunt. We don't often meet together, because my aunt lives far away. She took a three-hour train just to have dinner with us.",
+   "My grandmother made hand-rolled sushi. She put rice, seaweed and about ten kinds of fish and vegetables on the table, and everyone made their own. The fish was fresh, but I liked her sweet egg best. My brother tried to put everything in one roll, and it fell apart on his shirt. We laughed so much that my grandfather almost dropped his tea.",
+   "The meal was special because we all knew we wouldn't see each other for a long time. Nobody talked about it, but I noticed that my grandmother kept putting more food on my plate. When we left, she gave me her recipe on a small piece of paper. Now I sometimes make the egg in Singapore. It never tastes the same as hers, but it makes me feel close to her."
+  ],
+  "q": [
+   [
+    "Why is it important for families to eat together?",
+    "Because it's often the only time when everyone can talk. Parents are busy with work, and children are busy with school. During a meal, they can ask about each other's day, and parents may notice if a child has a problem."
+   ],
+   [
+    "How are people's eating habits changing?",
+    "People eat out more than before, and they also order food by phone. It's convenient, especially for people who work late. But I think some of this food has a lot of oil and salt, so it may not be good for their health."
+   ],
+   [
+    "Is it important to keep traditional food?",
+    "Yes, I think so. Traditional food shows the history and the weather of a place. For example, people in cold areas made food that they could keep for the whole winter. If nobody learns to make it, we will lose a part of our culture."
+   ]
+  ]
+ },
+ {
+  "t": "An important decision",
+  "c": "Describe a decision that was difficult for you to make.",
+  "b": [
+   "what you had to decide",
+   "what your choices were",
+   "how you made the decision",
+   "and explain whether it was a good decision."
+  ],
+  "h": [
+   "When was it? Why did you have to decide?",
+   "Give one good point and one bad point for each choice.",
+   "Did you ask anyone? What did they say?",
+   "What happened after that? What would have happened with the other choice?"
+  ],
+  "n": [
+   "I'd like to talk about a decision I made last year. I had to decide whether to leave my sports club or not. I had been a member for three years, so it wasn't easy.",
+   "I had two choices. If I stayed, I could play with my friends and maybe take part in a big tournament. However, we practised four times a week, and I was often too tired to do my homework. If I left, I would have more time, but I was afraid of losing my friends.",
+   "First, I wrote down the good and bad points on a piece of paper. Then I talked to my coach. I thought he would tell me to stay, but he asked me a question instead. He said, \"What do you want to be able to say one year from now?\" I thought about it for a week. Finally, I decided to stay, but only to practise twice a week.",
+   "I think it was a good decision. I couldn't play in every match, and sometimes I felt left out. On the other hand, my grades went up a little, and I still enjoyed the sport. I learned that a decision doesn't have to be yes or no. Sometimes there's a third choice, if you ask."
+  ],
+  "q": [
+   [
+    "Should parents make decisions for their children?",
+    "It depends on the age. Small children can't understand danger, so parents have to decide for them. But teenagers should make some decisions by themselves, such as which club to join. If they make a mistake, they can learn from it."
+   ],
+   [
+    "Why do some people find it hard to make decisions?",
+    "I think they're afraid of choosing the wrong thing. Also, we have too many choices now. For example, when I want to buy shoes online, there are hundreds of them, and I spend an hour and buy nothing."
+   ],
+   [
+    "Is it better to decide quickly or to take a lot of time?",
+    "For small things, like what to eat, it's better to decide quickly. But for important things, such as a job or a school, people should take time and ask others. If you hurry, you may forget to think about something important."
+   ]
+  ]
+ },
+ {
+  "t": "A change for the better",
+  "c": "Describe something you would like to change in your school or your town.",
+  "b": [
+   "what you would like to change",
+   "what the problem is now",
+   "how it could be changed",
+   "and explain why this change would be good."
+  ],
+  "h": [
+   "Where exactly? Since when have you thought about it?",
+   "Who has trouble because of it? Give an example.",
+   "Who could do it? Would it cost a lot?",
+   "What would be different in one year?"
+  ],
+  "n": [
+   "I'd like to talk about the lunch break at my school. I would like it to be longer. I've thought about this since I entered junior high school.",
+   "At the moment, we have a short time for lunch, and we also have to prepare for the next class. For example, if we have sports in the afternoon, we need to change our clothes too. One of my friends eats slowly, and she often has to throw away half of her food. I think that's a real waste.",
+   "I think there are two ways to change it. First, the school could make the break about fifteen minutes longer and finish a little later. It wouldn't cost any money. Second, if that's too difficult, we could make the morning meeting shorter on some days. I talked about this with my classmates, and most of them liked the first idea better.",
+   "This change would be good for several reasons. Students could finish their food and wouldn't feel sick in the afternoon. They would also have time to talk with friends from other classes. Some teachers may worry that we'd study less, but I don't think so. When I have a good rest, I can concentrate much better. If I had the chance, I'd like to explain this idea to our principal."
+  ],
+  "q": [
+   [
+    "Should students help to make school rules?",
+    "Yes, I think they should. If students help to make the rules, they'll understand the reasons and follow them. However, teachers should check the rules, because students may only think about what is fun."
+   ],
+   [
+    "What makes a town a good place to live?",
+    "I think safety is the most important thing. If a town is safe, children can go out and older people can walk at night. Good transport is also important, because not everyone can drive."
+   ],
+   [
+    "Can young people really change society?",
+    "Yes, they can, especially now. In the past, only famous people could share their ideas with many people. But now, young people can use the internet. For example, some students have started projects to reduce plastic, and adults have joined them."
+   ]
+  ]
+ }
+];
+const test=location.hash==='#test',T=test?{prep:5,talk:15,read:5,q:15}:{prep:60,talk:120,read:10,q:45},KEY='part2-ka-v1';
+const $=i=>document.getElementById(i),J=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
+let u=new URLSearchParams(location.search).get('u'),rec=1,card=0,step=0,reading=false,hear=1,plays=0,words=false,hints=false,wd=0,end=0,tick=0,lock=null,mr=null,stream=null,chunks=[],file=null,bad=new Set();
+if(test&&!u)u='K';if(u!=='K'&&u!=='A')u='';else{$('wb').hidden=true;$('menu').href='../'+u.toLowerCase()+'/'}
+$('tb').hidden=!test;
+const show=i=>{for(const s of ['home','play','end'])$(s).hidden=s!==i;scrollTo(0,0)};
+const au=new Audio();au.preload='auto';
+const press=(box,f)=>box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',f(b)));
+const home=()=>{const d=J()[u]||{};$('cards').replaceChildren(...C.map((c,i)=>{const b=document.createElement('button');b.type='button';const n=d[i+1]||0;b.append((i+1)+'. '+c.t);const s=document.createElement('span');s.className='s';s.textContent=n?'Done '+n:'New';s.style.color='inherit';b.append(s);b.onclick=()=>start(i);return b}));press($('who'),b=>b.dataset.u===u);press($('rc'),b=>+b.dataset.r===rec);press($('hr'),b=>+b.dataset.h===hear);show('home')};
+$('who').querySelectorAll('button').forEach(b=>b.onclick=()=>{u=b.dataset.u;$('msg').textContent='';home()});
+$('rc').querySelectorAll('button').forEach(b=>b.onclick=()=>{rec=+b.dataset.r;home()});
+$('hr').querySelectorAll('button').forEach(b=>b.onclick=()=>{hear=+b.dataset.h;home()});
+const P=(...x)=>x.map(t=>{const p=document.createElement('p');if(t.b){const b=document.createElement('b');b.textContent=t.b;p.append(b)}else p.textContent=t;return p});
+const cue=c=>{const a=P({b:c.c},'You should say:'),l=document.createElement('ul');l.style.cssText='margin:0;padding-left:22px';l.append(...c.b.slice(0,3).map(t=>{const e=document.createElement('li');e.textContent=t;return e}));return[...a,l,...P(c.b[3])]};
+async function start(i){
+ if(!u){$('msg').textContent='Choose K or A first.';return}
+ card=i;step=0;reading=false;chunks=[];file=null;mr=null;bad=new Set();$('msg').textContent='';
+ if(hear===1){au.onended=au.onerror=null;au.src='audio/'+(i+1)+'-q1.mp3';au.muted=true;au.play().then(()=>{if(step<2)au.pause();au.muted=false},()=>{au.muted=false})}
+ if(rec){try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){const n=(e&&e.name)||'error';$('msg').textContent=(n==='NotAllowedError'?'マイクの使用が許可されていません。Safariのアドレス欄の左のボタンから、このサイトの設定を開き、マイクを「許可」にして、読み込み直してください。':n==='NotFoundError'?'マイクが見つかりません。':'マイクを使えませんでした。通話や動画など、ほかのアプリを閉じてから、もう一度カードを押してください。')+'録音なしで進むときは「No recording」を選びます。（'+n+(e&&e.message?'：'+e.message:'')+'）';$('msg').scrollIntoView({block:'center'});return}
+  try{mr=new MediaRecorder(stream);mr.ondataavailable=e=>e.data.size&&chunks.push(e.data)}catch(e){mr=null}}
+ try{lock=await navigator.wakeLock.request('screen')}catch(e){}
+ hints=false;show('play');run()}
+function run(){
+ const c=C[card];let s,h;
+ if(step===0){s=T.prep;h='Prepare';$('tx').replaceChildren(...cue(c));$('nx').textContent='Start speaking'}
+ else if(step===1){s=T.talk;h='Speak for 2 minutes';$('tx').replaceChildren(...cue(c));$('nx').textContent='Finished';if(mr&&mr.state==='inactive')mr.start(1000)}
+ else{s=reading?T.read:T.q;h='Part 3, question '+(step-1)+' of 3: '+(reading?hear===1?'listen':'read':'answer');if(reading&&(hear!==1||!plays))words=hear!==1;
+  const p=document.createElement('p');p.id='q';p.textContent=words?c.q[step-2][0]:reading?'Listen to the question.':'Answer the question.';$('tx').replaceChildren(p);$('nx').textContent=reading?'Answer now':step===4?'Finish':'Next question'}
+ if(step>2){const n=document.createElement('p');n.className='s';n.lang='ja';n.textContent='ここからは絵を見ないで答えます。';$('tx').append(n)}
+ const ask=hear===1&&step>1;$('hb').hidden=!ask;$('sw').hidden=words;$('rp').hidden=plays>2;$('rp').textContent='Play again ('+(3-plays-(ask&&reading?1:0))+')';$('rp').disabled=reading;au.onended=au.onerror=null;clearTimeout(wd);if(!au.paused&&step>1)au.pause();
+ $('hh').hidden=step>1;$('hh').textContent=step===1&&!$('hx').hidden?'Hide hints':'Show hints';if(step!==1)$('hx').hidden=true;$('hx').replaceChildren(...C[card].h.map((t,i)=>{const p=document.createElement('p');p.textContent=(i+1)+'. '+t;return p}));$('ph').textContent=h;scrollTo(0,0);
+ if(ask&&reading){plays++;clearInterval(tick);$('sc').textContent='';$('fl').style.width='100%';const at=step,fail=()=>{if(step!==at||!reading)return;clearTimeout(wd);hear=0;au.pause();$('msg').textContent='音声が流れなかったので、読む形に変えました。';run()};
+  au.onended=()=>{if(step===at&&reading)next()};au.onerror=fail;au.muted=false;au.src='audio/'+(card+1)+'-q'+(step-1)+'.mp3';au.play().catch(e=>{if(e.name!=='AbortError')fail()});wd=setTimeout(fail,25000);return}
+ end=Date.now()+s*1000;clearInterval(tick);
+ const f=()=>{const l=Math.max(0,end-Date.now());$('sc').textContent=Math.ceil(l/1000)+' s';$('fl').style.width=l/s/10+'%';if(!l)next()};f();tick=setInterval(f,200)}
+function next(){clearInterval(tick);if(reading)reading=false;else{step++;reading=step>1;plays=0}if(step<(hear===2?2:5))run();else finish()}
+const off=()=>{clearInterval(tick);clearTimeout(wd);au.onended=au.onerror=null;au.pause();if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(lock)lock.release().catch(()=>{});lock=null};
+const off1=()=>{clearInterval(tick);clearTimeout(wd);au.onended=au.onerror=null;au.pause()};
+function stopRec(){return new Promise(ok=>{if(!mr||mr.state==='inactive')return ok();mr.onstop=()=>ok();mr.stop();setTimeout(ok,2000)})}
+const CK=['1分半より前に話が終わった','3秒以上止まった','「うー」「あー」が多かった','言いたい単語が出なかった','Part 3：Q1に答えられなかった','Part 3：Q2に答えられなかった','Part 3：Q3に答えられなかった'];
+async function finish(){
+ off1(); await stopRec();const had=chunks.length;
+ if(had){const ty=(mr.mimeType||'audio/mp4').split(';')[0];file=new File(chunks,'part2-'+u+'-'+(card+1)+(ty.includes('webm')?'.webm':'.m4a'),{type:ty});$('ad').src=URL.createObjectURL(file)}
+ off();$('au').hidden=!had;$('no').hidden=had||!rec;$('shm').textContent=test&&had?'録音できました：'+file.type+'、'+Math.round(file.size/1024)+'KB':'';$('ans').hidden=true;$('sv').hidden=false;
+ $('ck').replaceChildren(...CK.slice(0,hear===2?4:7).map((t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-pressed',false);b.onclick=()=>{bad.has(i)?bad.delete(i):bad.add(i);b.setAttribute('aria-pressed',bad.has(i))};return b}));show('end')}
+$('sh').onclick=async()=>{try{if(!navigator.canShare||!navigator.canShare({files:[file]}))throw 0;await navigator.share({files:[file]})}catch(e){if(e&&e.name==='AbortError')return;$('shm').textContent='この画面からは送れません。上の再生ボタンで聞き直してください。'}};
+$('sv').onclick=()=>{const d=J();(d[u]=d[u]||{})[card+1]=(d[u][card+1]||0)+1;if(!test)localStorage.setItem(KEY,JSON.stringify(d));
+ window.sync&&sync.add({u,app:'Part 2',item:(card+1)+'. '+C[card].t,mode:(d[u][card+1])+'回目・'+['読む','聞く','Part 2のみ'][hear]+(hints?'・ヒントあり':''),res:'できなかった '+bad.size,more:[...bad].sort().map(i=>CK[i]).join(' / ')});
+ const c=C[card];const box=(h,f,...t)=>{const e=document.createElement('div');e.className='p';const v=document.createElement('audio');v.controls=true;v.preload='none';v.src='audio/'+(card+1)+'-'+f+'.mp3';v.style.marginBottom='8px';e.append(...P({b:h}),v,...P(...t));return e};
+ $('al').replaceChildren(box(c.c,'s',...c.n),...c.q.map((q,i)=>box('Part 3, Q'+(i+1)+'. '+q[0],'a'+(i+1),q[1])));$('ck').querySelectorAll('button').forEach(b=>b.disabled=true);$('sv').hidden=true;$('ans').hidden=false;$('ans').scrollIntoView()};
+$('nx').onclick=next;
+$('hh').onclick=()=>{hints=true;const o=$('hx').hidden;$('hx').hidden=!o;$('hh').textContent=o?'Hide hints':'Show hints'};
+$('rp').onclick=()=>{if(reading||plays>2)return;reading=true;run()};
+$('sw').onclick=()=>{words=true;$('sw').hidden=true;$('q').textContent=C[card].q[step-2][0]};
+$('st').onclick=async()=>{off1();await stopRec();off();home()};
+$('bk').onclick=()=>{$('ad').pause();$('ad').removeAttribute('src');home()};
+home();recordStore.ready.then(()=>{if(!$('home').hidden)home()});
+}
+</script></body></html>

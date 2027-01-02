@@ -41,6 +41,7 @@ main{max-width:720px;margin:0 auto;padding:14px 16px 40px}
 .prog{height:10px;background:color-mix(in srgb,var(--ink) 15%,transparent);border-radius:4px;overflow:hidden}
 .prog i{display:block;height:100%;background:var(--amber);width:0}
 .stat{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin:6px 0 10px}
+.ear{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:50%;width:112px;height:112px;font-size:48px;line-height:1;cursor:pointer}
 </style>
 <main>
 <div class="modes" id="modes"></div>
@@ -1016,10 +1017,12 @@ work out|うまくいく、（解決策を）考え出す`.split('\n').map((l,i)
 
 const MODES=[
  {k:'ej',t:'English → Japanese',src:'w'},
+ {k:'le',t:'Listen → Japanese',src:'w'},
  {k:'ee',t:'English definition',src:'w'},
  {k:'ty',t:'Typing',src:'w'},
  {k:'je',t:'Japanese → English (type)',src:'w'},
  {k:'pej',t:'Phrases: English → Japanese',src:'p'},
+ {k:'ple',t:'Phrases: Listen → Japanese',src:'p'},
  {k:'pje',t:'Phrases: Japanese → English',src:'p'}];
 const SZ=20;
 const KEY='vocab-ka-v1';
@@ -1033,12 +1036,15 @@ let st={u:who,m:db.m||'ej',set:'0',weak:false,skip:true,i:0,order:null};
 const $=i=>document.getElementById(i);
 const me=()=>st.u?(db[st.u]??={known:{},weak:{}}):{known:{},weak:{}};
 const mode=()=>MODES.find(x=>x.k===st.m);
+// Hearing a word is a different skill from reading it, so the two listening modes keep their own "Got it" marks.
+const isEar=()=>st.m==='le'||st.m==='ple';
+const marks=()=>{const u=me();return isEar()?{known:u.hk??={},weak:u.hw??={}}:u};
 const all=()=>mode().src==='w'?W:P;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function list(){
  let a=all();
  if(st.set!=='all'){const n=+st.set;a=a.slice(n*SZ,n*SZ+SZ)}
- if(st.weak)a=a.filter(x=>me().weak[x.id]);else if(st.skip)a=a.filter(x=>!me().known[x.id]);
+ if(st.weak)a=a.filter(x=>marks().weak[x.id]);else if(st.skip)a=a.filter(x=>!marks().known[x.id]);
  if(st.order){const m=new Map(a.map(x=>[x.id,x]));a=st.order.map(id=>m.get(id)).filter(Boolean)}
  return a;
 }
@@ -1049,7 +1055,11 @@ function fillSets(){
  $('set').value=st.set;
 }
 function norm(s){return s.toLowerCase().replace(/[~～]/g,' ').replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim()}
-function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/~/g,'something'));u.lang='en-GB';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+// Recorded voice first; the phone's own voice only if the file cannot be played.
+const au=new Audio();let an=0;
+function speak(x){const n=++an,say=()=>{if(n!==an)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x.w.replace(/~/g,'something'));u.lang='en-US';u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
+ try{speechSynthesis.cancel()}catch(e){}
+ au.onerror=say;au.src='audio/'+x.id+'.mp3';au.play().catch(e=>{if(e.name!=='NotAllowedError'&&e.name!=='AbortError'&&!au.error)say()})}
 const parts=j=>j.replace(/（[^）]*）/g,'').split('、').map(t=>t.replace(/^～[をにはがと]?/,'').trim()).filter(Boolean);
 function rivals(x){const p=parts(x.j);return all().filter(y=>y!==x&&parts(y.j).some(t=>p.includes(t)))}
 const cue=x=>norm(x.w).split(' ').map(t=>t[0]+'＿'.repeat(Math.min(t.length-1,3))).join(' ')+` (${norm(x.w).replace(/ /g,'').length} letters)`;
@@ -1059,7 +1069,7 @@ function render(){
  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.m));
  const a=list(),c=$('card');shown=false;
  if(!st.u){shown=true;$('pos').textContent=$('known').textContent='';$('pbar').style.width='0';c.innerHTML='<p class="pick">Who is studying?</p><div class="big"><button data-u="K">K</button><button data-u="A">A</button></div>';return}
- const k=me().known,base=st.set==='all'?all():all().slice(+st.set*SZ,+st.set*SZ+SZ);
+ const k=marks().known,base=st.set==='all'?all():all().slice(+st.set*SZ,+st.set*SZ+SZ);
  const kn=base.filter(x=>k[x.id]).length;
  $('known').textContent=`Got it ${kn}/${base.length}`;
  if(!a.length){c.innerHTML=`<p class="empty">${st.weak?'No "Not yet" words yet.':'You got every word in this set! Choose the next set, or untick Skip to review.'}</p>`;$('pos').textContent='';$('pbar').style.width='0';return}
@@ -1067,20 +1077,21 @@ function render(){
  const x=a[st.i],m=st.m;
  $('pos').textContent=`${st.i+1} / ${a.length}`;
  $('pbar').style.width=((st.i+1)/a.length*100)+'%';
- const jaFront=m==='je'||m==='pje';
+ const jaFront=m==='je'||m==='pje',ear=m==='le'||m==='ple';
  const typing=m==='ty'||m==='je'||m==='pje';
- const hint={ej:'Think of the meaning, then tap "Show answer"',ee:'Think of the meaning in English, then tap "Show answer"',ty:'Type the word and press Enter. Think of the meaning, then tap "Show answer"',je:'Type the English and press Enter',pej:'Think of the meaning, then tap "Show answer"',pje:'Type the English and press Enter (no need to type the ～ part)'}[m];
- c.innerHTML=`<div class="q ${jaFront?'ja':''} ${mode().src==='p'&&!jaFront?'ph':''}">${esc(jaFront?x.j:x.w)}</div>
+ const hint={ej:'Think of the meaning, then tap "Show answer"',ee:'Think of the meaning in English, then tap "Show answer"',ty:'Type the word and press Enter. Think of the meaning, then tap "Show answer"',je:'Type the English and press Enter',pej:'Think of the meaning, then tap "Show answer"',le:'Listen without looking. Think of the meaning, then tap "Show answer"',ple:'Listen without looking. Think of the meaning, then tap "Show answer"',pje:'Type the English and press Enter (no need to type the ～ part)'}[m];
+ c.innerHTML=`<div id="front" class="q ${jaFront?'ja':''} ${mode().src==='p'&&!jaFront?'ph':''}">${ear?'<button class="ear" id="ear" aria-label="Listen again">&#128266;</button>':esc(jaFront?x.j:x.w)}</div>
  <p class="hint">${hint}${jaFront&&rivals(x).length?'<br>Hint: '+esc(cue(x)):''}</p>
  ${typing?`<input class="ty" id="ty" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${m==='ty'?esc(x.w):'Type in English'}">`:''}
  <div class="ans ${m==='ee'?'def':''}" id="ans"></div>
  <div class="btns" id="btns">
-  ${jaFront?'':'<button class="b-sub" id="say">Listen</button>'}
+  ${jaFront||ear?'':'<button class="b-sub" id="say">Listen</button>'}
   <button class="b-main" id="rev">Show answer</button>
  </div>`;
  const t=$('ty');if(t){t.focus({preventScroll:true});t.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}})}
  $('rev').onclick=reveal;
- if($('say'))$('say').onclick=()=>speak(x.w);
+ if($('say'))$('say').onclick=()=>speak(x);
+ if(ear){$('ear').onclick=()=>speak(x);if(!document.hidden)speak(x)}
 }
 function check(){
  const a=list(),x=a[st.i],t=$('ty');if(!t)return;
@@ -1093,16 +1104,17 @@ function check(){
 function reveal(ok){
  if(shown)return;shown=true;
  const x=list()[st.i],m=st.m,an=$('ans');
- if(m==='ej'||m==='pej'||m==='ty'){an.className='ans';an.textContent=x.j}
+ if(m==='le'||m==='ple')$('front').textContent=x.w;
+ if(m==='ej'||m==='pej'||m==='ty'||m==='le'||m==='ple'){an.className='ans';an.textContent=x.j}
  else if(m==='ee'){an.className='ans def';an.textContent=x.d}
- else{const t=$('ty'),r=ok===true||(t&&norm(t.value)===norm(x.w));an.className='ans '+(r?'ok':'ng');an.textContent=(r?'Correct: ':'Answer: ')+x.w;speak(x.w)}
+ else{const t=$('ty'),r=ok===true||(t&&norm(t.value)===norm(x.w));an.className='ans '+(r?'ok':'ng');an.textContent=(r?'Correct: ':'Answer: ')+x.w;speak(x)}
  $('btns').innerHTML=`${(m==='je'||m==='pje')?'':'<button class="b-sub" id="say">Listen</button>'}<button class="b-ng" id="ng">Not yet</button><button class="b-ok" id="okb">Got it</button>`;
- if($('say'))$('say').onclick=()=>speak(x.w);
+ if($('say'))$('say').onclick=()=>speak(x);
  $('ng').onclick=()=>mark(false);$('okb').onclick=()=>mark(true);
 }
 function mark(ok){
- const x=list()[st.i],u=me();
- window.sync&&sync.add({u:st.u,app:'単語',item:x.w,mode:mode().t,res:ok?'Got it':'Not yet'});
+ const x=list()[st.i],u=marks();
+ window.sync&&sync.add({u:st.u,app:isEar()?'単語を聞く':'単語',item:x.w,mode:mode().t,res:ok?'Got it':'Not yet'});
  window.appLog&&window.appLog(st.u,mode().t,ok,undefined,x.w,st.m,st.set);
  if(ok){u.known[x.id]=1;delete u.weak[x.id]}else{u.weak[x.id]=1;delete u.known[x.id]}
  save();
@@ -1142,7 +1154,7 @@ const p2=n=>String(n).padStart(2,'0');
 const day=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 const hm=()=>{const d=new Date();return p2(d.getHours())+':'+p2(d.getMinutes())};
 const dAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
-const MN={ej:'Eng->Jpn',ee:'Eng definition',ty:'Typing',je:'Jpn->Eng',pej:'Phrase Eng->Jpn',pje:'Phrase Jpn->Eng'};
+const MN={ej:'Eng->Jpn',ee:'Eng definition',ty:'Typing',je:'Jpn->Eng',pej:'Phrase Eng->Jpn',pje:'Phrase Jpn->Eng',le:'Listen->Jpn',ple:'Phrase Listen->Jpn'};
 function week(){const from=dAgo(6),to=day(),rows=Object.values(S).filter(r=>r.date>=from&&r.date<=to);
  if(!rows.length)return APP+' weekly '+from+' to '+to+'\nNothing this week.';
  const by={};rows.forEach(r=>{(by[r.user]||(by[r.user]=[])).push(r)});

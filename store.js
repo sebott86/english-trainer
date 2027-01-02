@@ -1,7 +1,7 @@
 // Keeps a second copy of the records in IndexedDB, and puts it back if localStorage comes up empty.
 // Load this before anything else on every page. window.recordStore reports what works on this device.
 {
-const KEYS=['quick-ka-v1','vocab-ka-v1','story-ka-v1','lg-Vocabulary','sync-q','sync-cfg'],M='store-meta';
+const KEYS=['quick-ka-v1','vocab-ka-v1','story-ka-v1','part2-ka-v1','write-ka-v1','lg-Vocabulary','sync-q','sync-cfg'],M='store-meta';
 const st=window.recordStore={ls:'ok',idb:'waiting',restored:false,keys:KEYS,home:matchMedia('(display-mode: standalone)').matches||navigator.standalone===true};
 let L=null;
 try{L=window.localStorage;L.setItem('store-test','1');if(L.getItem('store-test')!=='1')throw Error('empty');L.removeItem('store-test')}catch(e){st.ls=e.name||'error';L=null}

@@ -25,11 +25,13 @@ button,select,a.b{font:inherit;color:inherit}button,a.b{min-height:50px;border-r
 <body><main>
 <section id="home">
 <a id="menu" href="../" style="display:inline-block;margin:0 0 8px;color:inherit;min-height:32px">← Menu</a>
-<h1>Quick Answer Trainer</h1><p style="margin:0">A question appears. Answer out loud, in a full sentence, before the time runs out.</p>
+<h1>Quick Answer Trainer</h1><p style="margin:0">You hear or read a question. Answer out loud, in a full sentence, before the time runs out.</p>
 <button type="button" id="rb" style="margin-top:12px">Weekly report</button>
 <style>.set{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}.set label{font-size:14px}.set select{width:100%;min-height:48px;font-size:16px;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:0 8px}#who button{min-width:90px;font-size:22px}#go{width:100%;font-size:20px;min-height:58px}</style>
 <h2 id="whoh">Who is practicing?</h2><div class="r" id="who"><button type="button" data-u="K">K</button><button type="button" data-u="A">A</button></div>
 <h2>Language</h2><div class="r" id="lg"><button type="button" data-g="en">English</button><button type="button" data-g="ja">日本語</button></div><p style="font-size:14px;color:var(--mute);margin:6px 0 0">English questions: answer in English. 日本語の質問には、日本語で答えます。</p>
+<div id="hx"><h2>Questions</h2><div class="r" id="hr"><button type="button" data-h="1">Listen</button><button type="button" data-h="0">Read</button></div>
+<h2>Follow-up question</h2><div class="r" id="fr"><button type="button" data-f="1">On</button><button type="button" data-f="0">Off</button></div><p lang="ja" style="font-size:14px;color:var(--mute);margin:6px 0 0">On にすると、答えたあとに「Why?」などと続けて聞かれます。本番の会話と同じように、もう一言足す練習です。</p></div>
 <h2>Level</h2><div class="r" id="lv"></div>
 <h2>Time</h2><div class="set"><label>Time to answer<select id="sec"><option value="5">5 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option><option value="15">15 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option></select></label><label>Questions<select id="num"><option>5</option><option selected>10</option><option>20</option></select></label></div>
 <button class="go" id="go" type="button">Start</button><p id="msg" role="status" style="min-height:1.5em;margin:6px 0 0"></p>
@@ -43,19 +45,23 @@ button,select,a.b{font:inherit;color:inherit}button,a.b{min-height:50px;border-r
 </section>
 <section id="rec" hidden>
 <style>#rec ol{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 16px 16px 40px;margin:12px 0 16px;font-size:18px}#rec li{margin:8px 0}#rec button{width:100%;margin-bottom:10px}</style>
-<h1>Record your voice</h1><p style="margin:0">始める前に、スマホの録音アプリで録音を始めます。</p>
-<ol lang="ja"><li>「ボイスメモ」を開いて、<b>赤い丸を押す</b>（Androidは録音アプリ）</li><li>録音を<b>止めないで</b>、この画面に戻る</li><li>下の赤いボタンを押す</li></ol>
-<button class="go" type="button" id="recY">Recording is on. Start</button><button type="button" id="recN">Start without recording</button><button type="button" id="recB">Back</button>
-<p style="font-size:14px;color:var(--mute)">録音が止まらないように、録音するときは合図の音が鳴りません。画面の「Speak」の表示を見て話します。</p>
+<h1>Record your voice?</h1>
+<button class="go" type="button" id="recH">Record here</button><button type="button" id="recN">Start without recording</button><button type="button" id="recB">Back</button>
+<p id="rm" role="status" lang="ja" style="margin:0 0 10px"></p>
+<p lang="ja" style="font-size:14px;color:var(--mute)">「Record here」は、この画面で録音します。最後に聞き直せます。録音はどこにも送られず、画面を閉じると消えます。</p>
+<details id="vm"><summary lang="ja" style="cursor:pointer;min-height:44px;font-weight:600">ボイスメモで録音するとき</summary>
+<ol lang="ja"><li>「ボイスメモ」を開いて、<b>赤い丸を押す</b>（Androidは録音アプリ）</li><li>録音を<b>止めないで</b>、この画面に戻る</li><li>下のボタンを押す</li></ol>
+<button type="button" id="recY">Voice Memos is on. Start</button>
+<p lang="ja" style="font-size:14px;color:var(--mute)">録音が止まらないように、合図の音は鳴らず、質問は読む形になります。</p></details>
 </section>
 <section id="play" hidden>
 <style>#cd{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px 18px;min-height:60vh;display:flex;flex-direction:column;gap:18px;justify-content:space-between}#q{font-weight:800;font-size:clamp(27px,7.4vw,40px);line-height:1.25;margin:0;word-break:auto-phrase}#tr{height:16px;border-radius:8px;background:color-mix(in srgb,var(--ink) 15%,transparent);overflow:hidden}#fl{height:100%;background:var(--bar);transform-origin:left}#fl.read{background:var(--mute)}#fl.last{background:var(--go)}#sc{font-weight:800;font-size:60px;line-height:1}</style>
-<div id="cd"><div id="ct" style="color:var(--mute)"></div><p id="q"></p><div><div style="display:flex;justify-content:space-between;align-items:end;margin-bottom:8px"><b id="ph"></b><span id="sc"></span></div><div id="tr"><div id="fl"></div></div></div></div>
+<div id="cd"><div id="ct" style="color:var(--mute)"></div><div><p id="q"></p><button type="button" id="sw" hidden style="margin-top:14px">Show the words</button></div><div><div style="display:flex;justify-content:space-between;align-items:end;margin-bottom:8px"><b id="ph"></b><span id="sc"></span></div><div id="tr"><div id="fl"></div></div></div></div>
 <div class="r" style="margin-top:12px"><button type="button" id="pause">Pause</button><button type="button" id="skip">Next</button><button type="button" id="stop">Stop</button></div>
 </section>
 <section id="end" hidden>
 <style>#ls{display:grid;gap:8px}#ls button{justify-content:flex-start;text-align:left;font-weight:400;padding:10px 14px}#ls button[aria-pressed=true]{background:var(--go);border-color:var(--go);color:var(--on)}</style>
-<h1>Well done!</h1><p id="rs" lang="ja" hidden style="background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px"></p><p>Tap every question where you <b>could not answer</b> or <b>stopped in the middle</b>. If you answered them all, just press Save.</p><div id="ls"></div><div class="r" style="margin-top:14px"><button class="go" type="button" id="sv">Save</button></div>
+<h1>Well done!</h1><div id="au" hidden><audio id="ad" controls style="width:100%"></audio><div class="r" style="margin:8px 0"><button type="button" id="sh">Share the recording</button></div><p id="shm" role="status" lang="ja" style="margin:0"></p></div><p id="rs" lang="ja" hidden style="background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px"></p><p>Tap every question where you <b>could not answer</b> or <b>stopped in the middle</b>. If you answered them all, just press Save.</p><div id="ls"></div><div class="r" style="margin-top:14px"><button class="go" type="button" id="sv">Save</button></div>
 </section>
 </main>
 <script>
@@ -292,7 +298,12 @@ let db={};try{db=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}db.d??={}
 const who=({K:'K',A:'A'})[new URLSearchParams(location.search).get('u')]||null;db.u=who;let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>18e5&&(!$('home').hidden||!$('rep').hidden)){db.u=who;$('msg').textContent='';home()}});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
-let list=[],i=0,left=0,tot=1,ph='read',tm=null,run=false,pz=false,ac=null,done=[],bad=new Set(),rec=false;
+let list=[],i=0,left=0,tot=1,ph='read',tm=null,run=false,pz=false,ac=null,done=[],bad=new Set(),rec=false,fu=false,say='',stuckAt=0,mr=null,stream=null,chunks=[],file=null,wd=0,lock=null;
+const au=new Audio();au.preload='auto';
+// Audio files are named by level and place in the list: e0.mp3, e1.mp3 ... and f-more, f-why, f-ex, f-else for the follow-ups.
+const FU={'f-more':'Can you tell me more about that?','f-why':'Why?','f-ex':'For example?','f-else':'Are there any other reasons?'};
+const follow=(q,k)=>k==='e'?'f-more':/and why\?$/.test(q)?'f-else':/^(Why|How|What makes|What can|What helps|What is (good|the best))/.test(q)?'f-ex':k==='o'?'f-why':'f-more';
+const en=()=>lang==='en',hear=()=>en()&&db.hear!==0&&!rec,ask2=()=>en()&&db.fu!==0;
 const beep=f=>{try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.12)}catch(e){}};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const view=v=>{for(const k of ['home','rep','rec','play','end'])$(k).hidden=k!==v;scrollTo(0,0)};
@@ -301,31 +312,48 @@ function week(u){const from=day(6),R=Object.values(db.d).filter(r=>r.u===u&&r.d>
  const b=Object.values(st).reduce((a,x)=>a+x,0);
  return{days:R.length,n,b,text:`QUICK ANSWER WEEKLY ${u} ${from} to ${day()}\nDays: ${R.length} (${R.map(r=>r.d.slice(5)).join(', ')})\nQuestions: ${n} (stuck ${b})\nTime to answer: ${[...secs].sort((a,b)=>a-b).join(', ')} s\n${Object.entries(lv).map(([k,v])=>`- ${L[k[0]]}${k[1]?' (Japanese)':''}: ${v[0]} questions, stuck ${v[1]}`).join('\n')}\nStuck on:\n${Object.entries(st).sort((a,b)=>b[1]-a[1]).slice(0,30).map(([q,c])=>`${q} x${c}`).join('\n')||'none'}`}}
 function home(){view('home');document.querySelectorAll('#who button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===db.u));document.querySelectorAll('#lg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===lang));document.querySelectorAll('#lv button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===(db.lv||'e')));
- $('sec').value=db.sec||5;$('num').value=db.num||10;}
+ document.querySelectorAll('#hr button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.h===(db.hear===0?0:1)));document.querySelectorAll('#fr button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.f===(db.fu===0?0:1)));$('hx').hidden=!en();$('sec').value=db.sec||5;$('num').value=db.num||10;}
 function report(){view('rep');document.querySelectorAll('#rw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===db.u));const w=db.u&&week(db.u);
  $('wk').textContent=!db.u?'Choose K or A.':w?`${w.n} questions on ${w.days} day${w.days>1?'s':''}. Stuck on ${w.b}.`:'まだ記録がありません。1回解いて、最後に「Save」を押すと、ここに出ます。';
  $('rt').hidden=$('line').hidden=$('copy').hidden=!w;if(w){$('rt').textContent=w.text;$('line').href='https://line.me/R/share?text='+encodeURIComponent(w.text)}}
-function show(){const q=list[i];$('q').textContent=q;$('q').lang=lang;$('ct').textContent=`${i+1} / ${list.length}   ${L[db.lv||'e']}`;ph='read';tot=Math.round(Math.min(3.5,Math.max(1.2,(lang==='ja'?q.length*.1:q.split(' ').length*.25)))*10);left=tot;draw()}
-function draw(){const a=ph==='ans',l=a&&left<=20;$('fl').style.transform=`scaleX(${Math.max(0,left/tot)})`;$('fl').className=a?(l?'last':''):'read';$('ph').textContent=lang==='ja'?(a?'日本語で話そう！':'読む'):a?'Speak in English!':'Read';$('sc').textContent=a?Math.ceil(left/10):''}
-function tick(){if(pz)return;if(--left<=0){if(ph==='read'){ph='ans';tot=(db.sec||5)*10;left=tot;beep(880)}else return next()}draw()}
-function next(){done.push(list[i]);if(++i>=list.length)return fin();show()}
-function ask(){if(!db.u){$('msg').textContent='Choose K or A first.';return}$('msg').textContent='';view('rec')}
+function show(){fu=false;put(list[i],(db.lv||'e')+Q.en[db.lv||'e'].indexOf(list[i]))}
+function put(t,f){$('q').lang=lang;$('ct').textContent=`${i+1} / ${list.length}   ${L[db.lv||'e']}`;say=t;clearTimeout(wd);au.onended=au.onerror=null;
+ if(hear()){ph='hear';left=tot=1;$('q').textContent=fu?'Listen to the follow-up question.':'Listen to the question.';$('sw').hidden=true;
+  const go=()=>{clearTimeout(wd);au.onended=au.onerror=null;if(run&&say===t&&ph==='hear'){answer();$('q').textContent='Answer the question.';$('sw').hidden=false}},no=()=>{clearTimeout(wd);au.onended=au.onerror=null;if(run&&say===t&&ph==='hear'){au.pause();read(t)}};
+  au.muted=false;au.onended=go;au.onerror=no;au.src='audio/'+f+'.mp3';au.play().catch(e=>{if(e.name!=='AbortError')no()});wd=setTimeout(()=>{if(!pz)no()},15000);draw()}
+ else read(t)}
+function read(t){$('q').textContent=t;$('sw').hidden=true;ph='read';tot=Math.round(Math.min(3.5,Math.max(1.2,(lang==='ja'?t.length*.1:t.split(' ').length*.25)))*10);left=tot;draw()}
+function answer(){ph='ans';tot=(db.sec||5)*10;left=tot;beep(880);draw()}
+function draw(){const a=ph==='ans',l=a&&left<=20;$('fl').style.transform=`scaleX(${Math.max(0,left/tot)})`;$('fl').className=a?(l?'last':''):'read';$('ph').textContent=ph==='hear'?'Listen':lang==='ja'?(a?'日本語で話そう！':'読む'):a?(fu?'Say more in English!':'Speak in English!'):'Read';$('sc').textContent=a?Math.ceil(left/10):''}
+function tick(){if(pz||ph==='hear')return;if(--left<=0){if(ph==='read')answer();else return step()}draw()}
+function step(){if(ask2()&&!fu){fu=true;const f=follow(list[i],db.lv||'e');return put(FU[f],f)}next()}
+function next(){clearTimeout(wd);au.onended=au.onerror=null;au.pause();done.push(list[i]);if(++i>=list.length)return fin();show()}
+function ask(){if(!db.u){$('msg').textContent='Choose K or A first.';return}$('msg').textContent='';$('rm').textContent='';view('rec')}
 function start(){// Sound from the page would stop a phone's voice recorder, so a recorded round is silent.
  try{if(rec){ac&&ac.close();ac=null}else{ac=ac||new AudioContext();ac.resume()}}catch(e){ac=null}
  const k=db.lv||'e',R=Object.values(db.d).filter(r=>r.u===db.u),hard=new Set(R.flatMap(r=>Object.keys(r.bad))),seen=db.seen[db.u]||{};
  list=shuf(Q[lang][k]).map(q=>[q,(seen[q]||0)-(hard.has(q)?1.5:0)]).sort((a,b)=>a[1]-b[1]).slice(0,db.num||10).map(x=>x[0]);list=shuf(list);
- i=0;done=[];bad=new Set();pz=false;run=true;$('pause').textContent='Pause';view('play');clearInterval(tm);show();tm=setInterval(tick,100)}
-function fin(){clearInterval(tm);run=false;if(!done.length)return home();beep(440);view('end');$('rs').hidden=!rec;$('rs').textContent=`録音アプリに戻って、録音を止めてください。名前は「${db.u} ${day().slice(5)} ${lang==='ja'?'日本語':'English'} ${L[db.lv||'e']}」にすると、あとで分かります。`;$('ls').innerHTML=done.map((q,j)=>`<button type="button" aria-pressed="false" data-j="${j}">${q}</button>`).join('')}
+ i=0;done=[];bad=new Set();pz=false;run=true;try{navigator.wakeLock.request('screen').then(l=>lock=l,()=>{})}catch(e){}$('pause').textContent='Pause';view('play');clearInterval(tm);show();tm=setInterval(tick,100)}
+const off=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(lock)lock.release().catch(()=>{});lock=null};
+const stopRec=()=>new Promise(ok=>{if(!mr||mr.state==='inactive')return ok();mr.onstop=()=>ok();mr.stop();setTimeout(ok,2000)});
+async function here(){$('rm').textContent='';rec=false;au.onended=au.onerror=null;au.src='audio/f-why.mp3';au.muted=true;au.play().then(()=>{if(!run)au.pause();au.muted=false},()=>{au.muted=false});
+ chunks=[];file=null;mr=null;try{stream=await navigator.mediaDevices.getUserMedia({audio:true});mr=new MediaRecorder(stream);mr.ondataavailable=e=>e.data.size&&chunks.push(e.data);mr.start(1000)}catch(e){const n=(e&&e.name)||'error';off();mr=null;$('rm').textContent=(n==='NotAllowedError'?'マイクの使用が許可されていません。このサイトの設定でマイクを「許可」にして、読み込み直してください。':'マイクを使えませんでした。通話や動画など、ほかのアプリを閉じてから、もう一度押してください。')+'（'+n+'）';return}
+ start()}
+async function fin(){clearInterval(tm);clearTimeout(wd);au.onended=au.onerror=null;au.pause();run=false;await stopRec();off();if(!done.length)return home();
+ $('au').hidden=!chunks.length;$('shm').textContent='';if(chunks.length){const ty=(mr.mimeType||'audio/mp4').split(';')[0];file=new File(chunks,'quick-answer-'+db.u+'-'+day()+(ty.includes('webm')?'.webm':'.m4a'),{type:ty});$('ad').src=URL.createObjectURL(file)}beep(440);view('end');$('rs').hidden=!rec;$('rs').textContent=`録音アプリに戻って、録音を止めてください。名前は「${db.u} ${day().slice(5)} ${lang==='ja'?'日本語':'English'} ${L[db.lv||'e']}」にすると、あとで分かります。`;$('ls').innerHTML=done.map((q,j)=>`<button type="button" aria-pressed="false" data-j="${j}">${q}</button>`).join('')}
 $('ls').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=done[+b.dataset.j],on=!bad.has(q);on?bad.add(q):bad.delete(q);b.setAttribute('aria-pressed',on)};
-$('sv').onclick=()=>{window.sync&&sync.add({u:db.u,app:'即答',item:L[db.lv||'e']+' '+done.length+'問',mode:(lang==='ja'?'日本語':'英語')+' '+(db.sec||5)+'秒',res:'詰まり '+bad.size,more:[...bad].join(' / ')});const d=day(),id=d+db.u,k=(db.lv||'e')+(lang==='ja'?'j':''),old=day(13);for(const x in db.d)if(db.d[x].d<old)delete db.d[x];
+$('sv').onclick=()=>{$('ad').pause();window.sync&&sync.add({u:db.u,app:'即答',item:L[db.lv||'e']+' '+done.length+'問',mode:(lang==='ja'?'日本語':'英語')+' '+(db.sec||5)+'秒'+(en()?(hear()?'・聞く':'・読む')+(ask2()?'・追加質問':''):''),res:'詰まり '+bad.size,more:[...bad].join(' / ')});const d=day(),id=d+db.u,k=(db.lv||'e')+(lang==='ja'?'j':''),old=day(13);for(const x in db.d)if(db.d[x].d<old)delete db.d[x];
  const r=db.d[id]||(db.d[id]={u:db.u,d,n:0,lv:{},bad:{},s:[]});r.n+=done.length;r.lv[k]??=[0,0];r.lv[k][0]+=done.length;r.lv[k][1]+=bad.size;bad.forEach(q=>r.bad[q]=(r.bad[q]||0)+1);const s=+(db.sec||5);if(!r.s.includes(s))r.s.push(s);
  const z=db.seen[db.u]??={};done.forEach(q=>z[q]=(z[q]||0)+1);save();home()};
 $('lv').innerHTML=Object.entries(L).map(([k,t])=>`<button type="button" data-k="${k}">${t}</button>`).join('');
 $('who').onclick=e=>{const b=e.target.closest('button');if(b){db.u=b.dataset.u;$('msg').textContent='';save();home()}};$('lv').onclick=e=>{const b=e.target.closest('button');if(b){db.lv=b.dataset.k;save();home()}};
 $('lg').onclick=e=>{const b=e.target.closest('button');if(b){lang=b.dataset.g;home()}};
 $('sec').onchange=e=>{db.sec=+e.target.value;save()};$('num').onchange=e=>{db.num=+e.target.value;save()};
-$('go').onclick=ask;$('recY').onclick=()=>{rec=true;start()};$('recN').onclick=()=>{rec=false;start()};$('recB').onclick=$('rback').onclick=home;$('rb').onclick=report;
-$('rw').onclick=e=>{const b=e.target.closest('button');if(b){db.u=b.dataset.u;save();report()}};$('skip').onclick=()=>run&&next();$('stop').onclick=fin;$('pause').onclick=()=>{pz=!pz;$('pause').textContent=pz?'Resume':'Pause'};
+$('go').onclick=ask;$('recY').onclick=()=>{rec=true;chunks=[];mr=null;start()};$('recN').onclick=()=>{rec=false;chunks=[];mr=null;start()};$('recH').onclick=here;
+$('sh').onclick=async()=>{try{if(!navigator.canShare||!navigator.canShare({files:[file]}))throw 0;await navigator.share({files:[file]})}catch(e){if(e&&e.name==='AbortError')return;$('shm').textContent='この画面からは送れません。上の再生ボタンで聞き直してください。'}};
+$('sw').onclick=()=>{$('sw').hidden=true;$('q').textContent=say};
+$('hr').onclick=e=>{const b=e.target.closest('button');if(b){db.hear=+b.dataset.h;save();home()}};$('fr').onclick=e=>{const b=e.target.closest('button');if(b){db.fu=+b.dataset.f;save();home()}};$('recB').onclick=$('rback').onclick=home;$('rb').onclick=report;
+$('rw').onclick=e=>{const b=e.target.closest('button');if(b){db.u=b.dataset.u;save();report()}};$('skip').onclick=()=>run&&next();$('stop').onclick=fin;$('pause').onclick=()=>{pz=!pz;if(ph==='hear')pz?au.pause():au.play().catch(()=>{});$('pause').textContent=pz?'Resume':'Pause'};
 $('copy').onclick=()=>{const w=week(db.u);if(w)navigator.clipboard.writeText(w.text).then(()=>{$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy',2000)},()=>{$('wk').textContent='Copy did not work. Use the LINE button.'})};
 if(who){for(const i of ['whoh','who','rwh','rw'])$(i).hidden=true;$('menu').href='../'+who.toLowerCase()+'/';document.querySelectorAll('h1').forEach(h=>h.append(' '+who))}
 home();
