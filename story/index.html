@@ -188,7 +188,7 @@ const P=(...x)=>x.map(t=>{const p=document.createElement('p');if(t.b){const b=do
 async function start(i){
  if(!u){$('msg').textContent='Choose K or A first.';return}
  card=i;step=0;chunks=[];file=null;mr=null;bad=new Set();$('msg').textContent='';
- if(rec){try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){rec=0;press($('rc'),b=>+b.dataset.r===0);$('msg').textContent='この画面では録音できません。ボイスメモで録音を始めてから、もう一度カードを押してください。';return}
+ if(rec){try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){const n=(e&&e.name)||'error';$('msg').textContent=(n==='NotAllowedError'?'マイクの使用が許可されていません。Safariのアドレス欄の左のボタンから、このサイトの設定を開き、マイクを「許可」にして、読み込み直してください。':n==='NotFoundError'?'マイクが見つかりません。':'マイクを使えませんでした。通話や動画など、ほかのアプリを閉じてから、もう一度カードを押してください。')+'録音なしで進むときは「No recording」を選びます。（'+n+(e&&e.message?'：'+e.message:'')+'）';$('msg').scrollIntoView({block:'center'});return}
   try{mr=new MediaRecorder(stream);mr.ondataavailable=e=>e.data.size&&chunks.push(e.data)}catch(e){mr=null}}
  try{lock=await navigator.wakeLock.request('screen')}catch(e){}
  $('pic').src=(i+1)+'.webp';$('pic').alt=C[i].t+': four pictures';show('play');run()}
