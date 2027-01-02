@@ -32,7 +32,7 @@ audio{width:100%;margin-bottom:8px}details{margin-bottom:10px}summary{cursor:poi
 <body><main>
 <section id="home">
 <a id="menu" href="../" style="display:inline-block;margin:0 0 8px;color:inherit;min-height:32px">← Menu</a>
-<h1>Picture Story</h1><p style="margin:0" lang="ja">準1級の面接と同じ流れです。絵を見て1分で準備し、2分で話し、質問に4つ答えます。</p>
+<p id="tb" hidden lang="ja" style="margin:0 0 10px;padding:12px 14px;border-radius:12px;background:var(--ink);color:var(--bg)"><b>お試し用</b>：準備5秒、話す15秒、質問5秒ずつです。結果は保存されず、シートにも送られません。</p><h1>Picture Story</h1><p style="margin:0" lang="ja">準1級の面接と同じ流れです。絵を見て1分で準備し、2分で話し、質問に4つ答えます。</p>
 <div id="wb"><h2>Who is practicing?</h2><div class="r" id="who"><button type="button" data-u="K">K</button><button type="button" data-u="A">A</button></div></div>
 <h2>Recording</h2><div class="r" id="rc"><button type="button" data-r="1">Record here</button><button type="button" data-r="0">No recording</button></div>
 <p class="s" lang="ja" style="margin:6px 0 0">「Record here」は、この画面で録音します。最後に聞き直せます。録音はどこにも送られず、画面を閉じると消えます。</p>
@@ -47,6 +47,7 @@ audio{width:100%;margin-bottom:8px}details{margin-bottom:10px}summary{cursor:poi
 <section id="end" hidden>
 <h1>Well done!</h1>
 <div id="au" hidden><h2>Your recording</h2><audio id="ad" controls></audio><div class="r"><button type="button" id="sh">Share the recording</button></div><p class="s" lang="ja" id="shm" role="status"></p></div>
+<p id="no" hidden lang="ja">録音が残りませんでした。次からはボイスメモを使ってください。</p>
 <h2>Check yourself</h2><p lang="ja" style="margin:0 0 10px">できなかったものを押して、Saveを押します。全部できたら、そのままSaveです。</p><div id="ck" lang="ja"></div>
 <button class="go w" type="button" id="sv">Save</button>
 <div id="ans" hidden><h2>Sample answers</h2><p class="s" lang="ja">一つの例です。同じでなくてかまいません。使いたい表現を2つ選んで、声に出して読みます。</p><img id="pic2" alt="" width="1200" height="1500" style="width:100%;height:auto;border-radius:10px"><div id="al" style="margin-top:12px"></div><button class="w" type="button" id="bk">Back to cards</button></div>
@@ -173,10 +174,11 @@ const C=[
 ]
 }
 ];
-const T=location.hash==='#test'?{prep:2,talk:3,q:2}:{prep:60,talk:120,q:30},KEY='story-ka-v1';
+const test=location.hash==='#test',T=test?{prep:5,talk:15,q:5}:{prep:60,talk:120,q:30},KEY='story-ka-v1';
 const $=i=>document.getElementById(i),J=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
 let u=new URLSearchParams(location.search).get('u'),rec=1,card=0,step=0,end=0,tick=0,lock=null,mr=null,stream=null,chunks=[],file=null,bad=new Set();
-if(u!=='K'&&u!=='A')u='';else{$('wb').hidden=true;$('menu').href='../'+u.toLowerCase()+'/'}
+if(test&&!u)u='K';if(u!=='K'&&u!=='A')u='';else{$('wb').hidden=true;$('menu').href='../'+u.toLowerCase()+'/'}
+$('tb').hidden=!test;
 const show=i=>{for(const s of ['home','play','end'])$(s).hidden=s!==i;scrollTo(0,0)};
 const press=(box,f)=>box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',f(b)));
 const home=()=>{const d=J()[u]||{};$('cards').replaceChildren(...C.map((c,i)=>{const b=document.createElement('button');b.type='button';const n=d[i+1]||0;b.append((i+1)+'. '+c.t);const s=document.createElement('span');s.className='s';s.textContent=n?'Done '+n:'New';s.style.color='inherit';b.append(s);b.onclick=()=>start(i);return b}));press($('who'),b=>b.dataset.u===u);press($('rc'),b=>+b.dataset.r===rec);show('home')};
@@ -204,10 +206,10 @@ const CK=['最後のコマまで話せなかった','途中で長く止まった
 async function finish(){
  await stopRec();const had=chunks.length;
  if(had){const ty=(mr.mimeType||'audio/mp4').split(';')[0];file=new File(chunks,'picture-story-'+u+'-'+(card+1)+(ty.includes('webm')?'.webm':'.m4a'),{type:ty});$('ad').src=URL.createObjectURL(file)}
- off();$('au').hidden=!had;$('shm').textContent='';$('ans').hidden=true;$('sv').hidden=false;
+ off();$('au').hidden=!had;$('no').hidden=had||!rec;$('shm').textContent=test&&had?'録音できました：'+file.type+'、'+Math.round(file.size/1024)+'KB':'';$('ans').hidden=true;$('sv').hidden=false;
  $('ck').replaceChildren(...CK.map((t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-pressed',false);b.onclick=()=>{bad.has(i)?bad.delete(i):bad.add(i);b.setAttribute('aria-pressed',bad.has(i))};return b}));show('end')}
 $('sh').onclick=async()=>{try{if(!navigator.canShare||!navigator.canShare({files:[file]}))throw 0;await navigator.share({files:[file]})}catch(e){if(e&&e.name==='AbortError')return;$('shm').textContent='この画面からは送れません。上の再生ボタンで聞き直してください。'}};
-$('sv').onclick=()=>{const d=J();(d[u]=d[u]||{})[card+1]=(d[u][card+1]||0)+1;if(location.hash!=='#test')localStorage.setItem(KEY,JSON.stringify(d));
+$('sv').onclick=()=>{const d=J();(d[u]=d[u]||{})[card+1]=(d[u][card+1]||0)+1;if(!test)localStorage.setItem(KEY,JSON.stringify(d));
  window.sync&&sync.add({u,app:'4コマ',item:(card+1)+'. '+C[card].t,mode:(d[u][card+1])+'回目',res:'できなかった '+bad.size,more:[...bad].sort().map(i=>CK[i]).join(' / ')});
  const c=C[card];$('pic2').src=(card+1)+'.webp';const box=(h,...t)=>{const e=document.createElement('div');e.className='p';e.append(...P({b:h},...t));return e};
  $('al').replaceChildren(box('Story',...c.n),...c.q.map((q,i)=>box('Q'+(i+1)+'. '+q[0],q[1])));$('ck').querySelectorAll('button').forEach(b=>b.disabled=true);$('sv').hidden=true;$('ans').hidden=false;$('ans').scrollIntoView()};
