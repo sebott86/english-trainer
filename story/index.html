@@ -32,16 +32,18 @@ audio{width:100%;margin-bottom:8px}details{margin-bottom:10px}summary{cursor:poi
 <body><main>
 <section id="home">
 <a id="menu" href="../" style="display:inline-block;margin:0 0 8px;color:inherit;min-height:32px">← Menu</a>
-<p id="tb" hidden lang="ja" style="margin:0 0 10px;padding:12px 14px;border-radius:12px;background:var(--ink);color:var(--bg)"><b>お試し用</b>：短くしてあります（準備5秒、話す15秒、質問は読む5秒と答える15秒）。結果は保存されず、シートにも送られません。</p><h1>Picture Story</h1><p style="margin:0" lang="ja">準1級の面接と同じ流れです。絵を見て1分で準備し、2分で話し、質問に4つ答えます。</p>
+<p id="tb" hidden lang="ja" style="margin:0 0 10px;padding:12px 14px;border-radius:12px;background:var(--ink);color:var(--bg)"><b>お試し用</b>：短くしてあります（準備5秒、話す15秒、質問に答えるのは15秒）。結果は保存されず、シートにも送られません。</p><h1>Picture Story</h1><p style="margin:0" lang="ja">準1級の面接と同じ流れです。絵を見て1分で準備し、2分で話し、質問に4つ答えます。</p>
 <div id="wb"><h2>Who is practicing?</h2><div class="r" id="who"><button type="button" data-u="K">K</button><button type="button" data-u="A">A</button></div></div>
 <h2>Recording</h2><div class="r" id="rc"><button type="button" data-r="1">Record here</button><button type="button" data-r="0">No recording</button></div>
 <p class="s" lang="ja" style="margin:6px 0 0">「Record here」は、この画面で録音します。最後に聞き直せます。録音はどこにも送られず、画面を閉じると消えます。</p>
+<h2>Questions</h2><div class="r" id="hr"><button type="button" data-h="1">Listen</button><button type="button" data-h="0">Read</button></div>
+<p class="s" lang="ja" style="margin:6px 0 0">「Listen」は本番と同じで、質問を聞いて答えます。聞き直しは2回までです。難しければ「Read」を選びます。</p>
 <h2>Choose a card</h2><div id="cards"></div><p id="msg" role="status" style="min-height:1.5em;margin:4px 0"></p>
 <details class="p"><summary>話し方のこつ</summary><div lang="ja"><p><b>準備の1分</b>：4コマで「だれが、何をした、どんな気持ち」を決めます。</p><p><b>話すとき</b>：書いてある最初の文から始めます。1コマ2〜3文。絵の中の時間の言葉（The next day など）をそのまま使います。</p><p><b>過去形</b>で話します。4コマ目は <b>However,</b> で始めて、新しい問題を話します。</p><p><b>質問</b>：Q1は I'd be thinking, ... で始めます。Q2〜Q4は、意見 → 理由 → 例の順で3〜4文です。</p></div></details>
 </section>
 <section id="play" hidden>
 <div id="top"><div style="display:flex;justify-content:space-between;align-items:end;margin-bottom:6px"><b id="ph"></b><b id="sc"></b></div><div id="tr"><div id="fl"></div></div></div>
-<div class="p" id="tx"></div><img id="pic" alt="" width="1200" height="1500">
+<div class="p" id="tx"></div><div class="r" id="hb" hidden style="margin-bottom:12px"><button type="button" id="rp"></button><button type="button" id="sw">Show the words</button></div><img id="pic" alt="" width="1200" height="1500">
 <div class="r" style="margin-top:12px"><button class="go" type="button" id="nx" style="flex:1">Next</button><button type="button" id="st">Stop</button></div>
 </section>
 <section id="end" hidden>
@@ -50,7 +52,7 @@ audio{width:100%;margin-bottom:8px}details{margin-bottom:10px}summary{cursor:poi
 <p id="no" hidden lang="ja">録音が残りませんでした。次からはボイスメモを使ってください。</p>
 <h2>Check yourself</h2><p lang="ja" style="margin:0 0 10px">できなかったものを押して、Saveを押します。全部できたら、そのままSaveです。</p><div id="ck" lang="ja"></div>
 <button class="go w" type="button" id="sv">Save</button>
-<div id="ans" hidden><h2>Sample answers</h2><p class="s" lang="ja">一つの例です。同じでなくてかまいません。使いたい表現を2つ選んで、声に出して読みます。</p><img id="pic2" alt="" width="1200" height="1500" style="width:100%;height:auto;border-radius:10px"><div id="al" style="margin-top:12px"></div><button class="w" type="button" id="bk">Back to cards</button></div>
+<div id="ans" hidden><h2>Sample answers</h2><p class="s" lang="ja">一つの例です。同じでなくてかまいません。音声を聞き、使いたい表現を2つ選んで、声に出して読みます。</p><img id="pic2" alt="" width="1200" height="1500" style="width:100%;height:auto;border-radius:10px"><div id="al" style="margin-top:12px"></div><button class="w" type="button" id="bk">Back to cards</button></div>
 </section>
 </main>
 <script>
@@ -176,18 +178,21 @@ const C=[
 ];
 const test=location.hash==='#test',T=test?{prep:5,talk:15,read:5,q:15}:{prep:60,talk:120,read:10,q:40},KEY='story-ka-v1';
 const $=i=>document.getElementById(i),J=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
-let u=new URLSearchParams(location.search).get('u'),rec=1,card=0,step=0,reading=false,end=0,tick=0,lock=null,mr=null,stream=null,chunks=[],file=null,bad=new Set();
+let u=new URLSearchParams(location.search).get('u'),rec=1,card=0,step=0,reading=false,hear=1,plays=0,words=false,wd=0,end=0,tick=0,lock=null,mr=null,stream=null,chunks=[],file=null,bad=new Set();
 if(test&&!u)u='K';if(u!=='K'&&u!=='A')u='';else{$('wb').hidden=true;$('menu').href='../'+u.toLowerCase()+'/'}
 $('tb').hidden=!test;
 const show=i=>{for(const s of ['home','play','end'])$(s).hidden=s!==i;scrollTo(0,0)};
+const au=new Audio();au.preload='auto';
 const press=(box,f)=>box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',f(b)));
-const home=()=>{const d=J()[u]||{};$('cards').replaceChildren(...C.map((c,i)=>{const b=document.createElement('button');b.type='button';const n=d[i+1]||0;b.append((i+1)+'. '+c.t);const s=document.createElement('span');s.className='s';s.textContent=n?'Done '+n:'New';s.style.color='inherit';b.append(s);b.onclick=()=>start(i);return b}));press($('who'),b=>b.dataset.u===u);press($('rc'),b=>+b.dataset.r===rec);show('home')};
+const home=()=>{const d=J()[u]||{};$('cards').replaceChildren(...C.map((c,i)=>{const b=document.createElement('button');b.type='button';const n=d[i+1]||0;b.append((i+1)+'. '+c.t);const s=document.createElement('span');s.className='s';s.textContent=n?'Done '+n:'New';s.style.color='inherit';b.append(s);b.onclick=()=>start(i);return b}));press($('who'),b=>b.dataset.u===u);press($('rc'),b=>+b.dataset.r===rec);press($('hr'),b=>+b.dataset.h===hear);show('home')};
 $('who').querySelectorAll('button').forEach(b=>b.onclick=()=>{u=b.dataset.u;$('msg').textContent='';home()});
 $('rc').querySelectorAll('button').forEach(b=>b.onclick=()=>{rec=+b.dataset.r;home()});
+$('hr').querySelectorAll('button').forEach(b=>b.onclick=()=>{hear=+b.dataset.h;home()});
 const P=(...x)=>x.map(t=>{const p=document.createElement('p');if(t.b){const b=document.createElement('b');b.textContent=t.b;p.append(b)}else p.textContent=t;return p});
 async function start(i){
  if(!u){$('msg').textContent='Choose K or A first.';return}
  card=i;step=0;reading=false;chunks=[];file=null;mr=null;bad=new Set();$('msg').textContent='';
+ if(hear){au.onended=au.onerror=null;au.src='audio/'+(i+1)+'-q1.mp3';au.muted=true;au.play().then(()=>{if(step<2)au.pause();au.muted=false},()=>{au.muted=false})}
  if(rec){try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){const n=(e&&e.name)||'error';$('msg').textContent=(n==='NotAllowedError'?'マイクの使用が許可されていません。Safariのアドレス欄の左のボタンから、このサイトの設定を開き、マイクを「許可」にして、読み込み直してください。':n==='NotFoundError'?'マイクが見つかりません。':'マイクを使えませんでした。通話や動画など、ほかのアプリを閉じてから、もう一度カードを押してください。')+'録音なしで進むときは「No recording」を選びます。（'+n+(e&&e.message?'：'+e.message:'')+'）';$('msg').scrollIntoView({block:'center'});return}
   try{mr=new MediaRecorder(stream);mr.ondataavailable=e=>e.data.size&&chunks.push(e.data)}catch(e){mr=null}}
  try{lock=await navigator.wakeLock.request('screen')}catch(e){}
@@ -196,25 +201,33 @@ function run(){
  const c=C[card];let s,h;
  if(step===0){s=T.prep;h='Prepare';$('tx').replaceChildren(...P(c.i,'Your story should begin with this sentence:',{b:c.f}));$('nx').textContent='Start speaking'}
  else if(step===1){s=T.talk;h='Speak: tell the story';$('tx').replaceChildren(...P({b:c.f}));$('nx').textContent='Finished';if(mr&&mr.state==='inactive')mr.start(1000)}
- else{s=reading?T.read:T.q;h='Question '+(step-1)+' of 4: '+(reading?'read':'answer');const p=document.createElement('p');p.id='q';p.textContent=c.q[step-2][0];$('tx').replaceChildren(p);$('nx').textContent=reading?'Answer now':step===5?'Finish':'Next question'}
- $('pic').hidden=step>2;$('ph').textContent=h;scrollTo(0,0);end=Date.now()+s*1000;clearInterval(tick);
+ else{s=reading?T.read:T.q;h='Question '+(step-1)+' of 4: '+(reading?hear?'listen':'read':'answer');if(reading&&(!hear||!plays))words=!hear;
+  const p=document.createElement('p');p.id='q';p.textContent=words?c.q[step-2][0]:reading?'Listen to the question.':'Answer the question.';$('tx').replaceChildren(p);$('nx').textContent=reading?'Answer now':step===5?'Finish':'Next question'}
+ const ask=hear&&step>1;$('hb').hidden=!ask;$('sw').hidden=words;$('rp').hidden=plays>2;$('rp').textContent='Play again ('+(3-plays-(ask&&reading?1:0))+')';$('rp').disabled=reading;au.onended=au.onerror=null;clearTimeout(wd);if(!au.paused&&step>1)au.pause();
+ $('pic').hidden=step>2;$('ph').textContent=h;scrollTo(0,0);
+ if(ask&&reading){plays++;clearInterval(tick);$('sc').textContent='';$('fl').style.width='100%';const at=step,fail=()=>{if(step!==at||!reading)return;clearTimeout(wd);hear=0;au.pause();$('msg').textContent='音声が流れなかったので、読む形に変えました。';run()};
+  au.onended=()=>{if(step===at&&reading)next()};au.onerror=fail;au.muted=false;au.src='audio/'+(card+1)+'-q'+(step-1)+'.mp3';au.play().catch(e=>{if(e.name!=='AbortError')fail()});wd=setTimeout(fail,25000);return}
+ end=Date.now()+s*1000;clearInterval(tick);
  const f=()=>{const l=Math.max(0,end-Date.now());$('sc').textContent=Math.ceil(l/1000)+' s';$('fl').style.width=l/s/10+'%';if(!l)next()};f();tick=setInterval(f,200)}
-function next(){clearInterval(tick);if(reading)reading=false;else{step++;reading=step>1}if(step<6)run();else finish()}
-const off=()=>{clearInterval(tick);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(lock)lock.release().catch(()=>{});lock=null};
+function next(){clearInterval(tick);if(reading)reading=false;else{step++;reading=step>1;plays=0}if(step<6)run();else finish()}
+const off=()=>{clearInterval(tick);clearTimeout(wd);au.onended=au.onerror=null;au.pause();if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(lock)lock.release().catch(()=>{});lock=null};
+const off1=()=>{clearInterval(tick);clearTimeout(wd);au.onended=au.onerror=null;au.pause()};
 function stopRec(){return new Promise(ok=>{if(!mr||mr.state==='inactive')return ok();mr.onstop=()=>ok();mr.stop();setTimeout(ok,2000)})}
 const CK=['最後のコマまで話せなかった','途中で長く止まった','Q1に答えられなかった','Q2に答えられなかった','Q3に答えられなかった','Q4に答えられなかった'];
 async function finish(){
- await stopRec();const had=chunks.length;
+ off1(); await stopRec();const had=chunks.length;
  if(had){const ty=(mr.mimeType||'audio/mp4').split(';')[0];file=new File(chunks,'picture-story-'+u+'-'+(card+1)+(ty.includes('webm')?'.webm':'.m4a'),{type:ty});$('ad').src=URL.createObjectURL(file)}
  off();$('au').hidden=!had;$('no').hidden=had||!rec;$('shm').textContent=test&&had?'録音できました：'+file.type+'、'+Math.round(file.size/1024)+'KB':'';$('ans').hidden=true;$('sv').hidden=false;
  $('ck').replaceChildren(...CK.map((t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-pressed',false);b.onclick=()=>{bad.has(i)?bad.delete(i):bad.add(i);b.setAttribute('aria-pressed',bad.has(i))};return b}));show('end')}
 $('sh').onclick=async()=>{try{if(!navigator.canShare||!navigator.canShare({files:[file]}))throw 0;await navigator.share({files:[file]})}catch(e){if(e&&e.name==='AbortError')return;$('shm').textContent='この画面からは送れません。上の再生ボタンで聞き直してください。'}};
 $('sv').onclick=()=>{const d=J();(d[u]=d[u]||{})[card+1]=(d[u][card+1]||0)+1;if(!test)localStorage.setItem(KEY,JSON.stringify(d));
- window.sync&&sync.add({u,app:'4コマ',item:(card+1)+'. '+C[card].t,mode:(d[u][card+1])+'回目',res:'できなかった '+bad.size,more:[...bad].sort().map(i=>CK[i]).join(' / ')});
- const c=C[card];$('pic2').src=(card+1)+'.webp';const box=(h,...t)=>{const e=document.createElement('div');e.className='p';e.append(...P({b:h},...t));return e};
- $('al').replaceChildren(box('Story',...c.n),...c.q.map((q,i)=>box('Q'+(i+1)+'. '+q[0],q[1])));$('ck').querySelectorAll('button').forEach(b=>b.disabled=true);$('sv').hidden=true;$('ans').hidden=false;$('ans').scrollIntoView()};
+ window.sync&&sync.add({u,app:'4コマ',item:(card+1)+'. '+C[card].t,mode:(d[u][card+1])+'回目・'+(hear?'聞く':'読む'),res:'できなかった '+bad.size,more:[...bad].sort().map(i=>CK[i]).join(' / ')});
+ const c=C[card];$('pic2').src=(card+1)+'.webp';const box=(h,f,...t)=>{const e=document.createElement('div');e.className='p';const v=document.createElement('audio');v.controls=true;v.preload='none';v.src='audio/'+(card+1)+'-'+f+'.mp3';v.style.marginBottom='8px';e.append(...P({b:h}),v,...P(...t));return e};
+ $('al').replaceChildren(box('Story','s',...c.n),...c.q.map((q,i)=>box('Q'+(i+1)+'. '+q[0],'a'+(i+1),q[1])));$('ck').querySelectorAll('button').forEach(b=>b.disabled=true);$('sv').hidden=true;$('ans').hidden=false;$('ans').scrollIntoView()};
 $('nx').onclick=next;
-$('st').onclick=async()=>{clearInterval(tick);await stopRec();off();home()};
+$('rp').onclick=()=>{if(reading||plays>2)return;reading=true;run()};
+$('sw').onclick=()=>{words=true;$('sw').hidden=true;$('q').textContent=C[card].q[step-2][0]};
+$('st').onclick=async()=>{off1();await stopRec();off();home()};
 $('bk').onclick=()=>{$('ad').pause();$('ad').removeAttribute('src');home()};
 home();recordStore.ready.then(()=>{if(!$('home').hidden)home()});
 }
