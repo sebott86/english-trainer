@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Picture Story</title>
+<link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="robots" content="noindex">
+<script src="../store.js"></script>
+<script src="../sync.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd84d,#1c1a10);--card:light-dark(#fffdf4,#2a2718);--ink:light-dark(#1c1a10,#fff6d6);--mute:light-dark(#5d5530,#bfb58c);--line:light-dark(#1c1a10,#6d6540);--go:light-dark(#d3322a,#ff7a6b);--on:light-dark(#fff,#2a0b07);--bar:light-dark(#1f6f8b,#7fd0ea)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif;overflow-x:clip}
+main{max-width:640px;margin:0 auto;padding:18px 16px 40px}
+h1{font-weight:800;font-size:34px;line-height:1.05;margin:4px 0 8px}h2{font-size:18px;margin:22px 0 8px}
+button,select,a.b{font:inherit;color:inherit}button,a.b{min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 18px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.go{background:var(--go);border-color:var(--go);color:var(--on)}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--bar);outline-offset:2px}
+.r{display:flex;flex-wrap:wrap;gap:8px}[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style>
+.p{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin:0 0 12px}.p p{margin:0 0 8px}.p p:last-child{margin:0}
+.w{width:100%;margin-bottom:10px}#cards button{justify-content:space-between;width:100%;margin-bottom:8px;text-align:left}#who button{min-width:90px;font-size:22px}
+#top{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0 10px}#tr{height:14px;border-radius:7px;background:color-mix(in srgb,var(--ink) 15%,transparent);overflow:hidden}#fl{height:100%;width:100%;background:var(--bar)}
+#pic{display:block;width:100%;height:auto;border-radius:10px;background:#fff}#q{font-weight:800;font-size:clamp(22px,6vw,30px);line-height:1.3;margin:0}
+#ck button{width:100%;justify-content:flex-start;text-align:left;margin-bottom:8px;font-weight:400;padding:10px 14px}#ck button[aria-pressed=true]{background:var(--go);border-color:var(--go);color:var(--on)}
+audio{width:100%;margin-bottom:8px}details{margin-bottom:10px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.s{font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body><main>
+<section id="home">
+<a id="menu" href="../" style="display:inline-block;margin:0 0 8px;color:inherit;min-height:32px">← Menu</a>
+<h1>Picture Story</h1><p style="margin:0" lang="ja">準1級の面接と同じ流れです。絵を見て1分で準備し、2分で話し、質問に4つ答えます。</p>
+<div id="wb"><h2>Who is practicing?</h2><div class="r" id="who"><button type="button" data-u="K">K</button><button type="button" data-u="A">A</button></div></div>
+<h2>Recording</h2><div class="r" id="rc"><button type="button" data-r="1">Record here</button><button type="button" data-r="0">No recording</button></div>
+<p class="s" lang="ja" style="margin:6px 0 0">「Record here」は、この画面で録音します。最後に聞き直せます。録音はどこにも送られず、画面を閉じると消えます。</p>
+<h2>Choose a card</h2><div id="cards"></div><p id="msg" role="status" style="min-height:1.5em;margin:4px 0"></p>
+<details class="p"><summary>話し方のこつ</summary><div lang="ja"><p><b>準備の1分</b>：4コマで「だれが、何をした、どんな気持ち」を決めます。</p><p><b>話すとき</b>：書いてある最初の文から始めます。1コマ2〜3文。絵の中の時間の言葉（The next day など）をそのまま使います。</p><p><b>過去形</b>で話します。4コマ目は <b>However,</b> で始めて、新しい問題を話します。</p><p><b>質問</b>：Q1は I'd be thinking, ... で始めます。Q2〜Q4は、意見 → 理由 → 例の順で3〜4文です。</p></div></details>
+</section>
+<section id="play" hidden>
+<div id="top"><div style="display:flex;justify-content:space-between;align-items:end;margin-bottom:6px"><b id="ph"></b><b id="sc"></b></div><div id="tr"><div id="fl"></div></div></div>
+<div class="p" id="tx"></div><img id="pic" alt="" width="1200" height="1500">
+<div class="r" style="margin-top:12px"><button class="go" type="button" id="nx" style="flex:1">Next</button><button type="button" id="st">Stop</button></div>
+</section>
+<section id="end" hidden>
+<h1>Well done!</h1>
+<div id="au" hidden><h2>Your recording</h2><audio id="ad" controls></audio><div class="r"><button type="button" id="sh">Share the recording</button></div><p class="s" lang="ja" id="shm" role="status"></p></div>
+<h2>Check yourself</h2><p lang="ja" style="margin:0 0 10px">できなかったものを押して、Saveを押します。全部できたら、そのままSaveです。</p><div id="ck" lang="ja"></div>
+<button class="go w" type="button" id="sv">Save</button>
+<div id="ans" hidden><h2>Sample answers</h2><p class="s" lang="ja">一つの例です。同じでなくてかまいません。使いたい表現を2つ選んで、声に出して読みます。</p><img id="pic2" alt="" width="1200" height="1500" style="width:100%;height:auto;border-radius:10px"><div id="al" style="margin-top:12px"></div><button class="w" type="button" id="bk">Back to cards</button></div>
+</section>
+</main>
+<script>
+{
+// Each card: title, introduction, first sentence, sample narration, questions with sample answers. Pictures: 1.webp to 4.webp.
+const C=[
+{
+"t": "School lunch",
+"i": "This is a story about a student who wanted to reduce food waste.",
+"f": "One day, a student was in her school cafeteria.",
+"n": [
+"One day, a student was in her school cafeteria. She saw a bin full of leftover food and was shocked that so much was being thrown away.",
+"The next day, she visited the principal in his office and showed him a poster that said “Smaller Portions, Less Waste.” He listened carefully to her idea.",
+"Two months later, the cafeteria had introduced a new system. Students could now choose a small, medium or large meal. The bin was almost empty, and both the student and the principal were pleased.",
+"However, a few weeks later, some students came to the cafeteria after sports practice. They were hungry, but all the food was sold out. The cook looked sorry, and the student was worried that her idea had caused a new problem."
+],
+"q": [
+[
+"Please look at the fourth picture. If you were the student, what would you be thinking?",
+"I'd be thinking, “I should have thought about students who come late. We need to reduce waste, but everyone should be able to eat. Maybe students could order their lunch in the morning.”"
+],
+[
+"Do you think schools should teach students more about food waste?",
+"Yes, I do. Many students do not know how much food is thrown away every day. If they see the amount at their own school, they will feel responsible. Then they will probably be more careful at home, too."
+],
+[
+"Should restaurants offer smaller portions?",
+"Yes, they should. People need different amounts of food, and some cannot finish a regular meal. If smaller portions were cheaper, customers would save money. Restaurants would also have less garbage to deal with."
+],
+[
+"These days, some supermarkets sell vegetables with unusual shapes at low prices. Do you think more people will buy such vegetables in the future?",
+"I think so. The price of food is rising, so many families want to save money. In addition, the taste is the same even if the shape is strange. Once people try them, they will probably keep buying them."
+]
+]
+},
+{
+"t": "The library",
+"i": "This is a story about a librarian who wanted to improve her library.",
+"f": "One day, a librarian was working at the counter of a busy town library.",
+"n": [
+"One day, a librarian was working at the counter of a busy town library. Many people were waiting in a long line, and she looked exhausted.",
+"That evening, she had a meeting with her coworkers. She showed them a plan to introduce self-checkout machines, and they seemed interested.",
+"Three months later, the machines had been installed. Young people were using them easily, and there was no longer a line. The librarian was happy to see that her plan was working well.",
+"However, a few weeks later, she noticed an elderly man standing in front of one of the machines. He did not know how to use it, and the counter was closed, so he could not ask anyone for help. The librarian looked concerned."
+],
+"q": [
+[
+"Please look at the fourth picture. If you were the librarian, what would you be thinking?",
+"I'd be thinking, “I should have kept the counter open. The machines are convenient for young people, but not for everyone. I'll go and help him now, and then ask my boss to have a staff member near the machines.”"
+],
+[
+"Do you think technology has made people's lives easier?",
+"Yes, I do. For example, people can pay bills and buy tickets on their smartphones at any time. This saves a lot of time for busy people. However, we also need to support those who are not used to it."
+],
+[
+"Are public libraries still important today?",
+"Yes, they are. Not everyone can afford to buy books, and libraries let people read for free. They are also quiet places where students can study. For these reasons, every town should have one."
+],
+[
+"In many countries, the number of elderly people is increasing. Should the government do more to help them learn how to use digital devices?",
+"Yes, it should. Many services, such as booking a doctor, are moving online. Elderly people who cannot use them may feel left out. Free lessons at community centers would help them live independently."
+]
+]
+},
+{
+"t": "The cafe",
+"i": "This is a story about a woman who owned a cafe in a small town.",
+"f": "One day, a woman was standing in her empty cafe.",
+"n": [
+"One day, a woman was standing in her empty cafe. There were no customers, and she was worried about her business.",
+"That weekend, her son visited her. He took a photo of a very large cake with his smartphone because he wanted to share it online. His mother watched with interest.",
+"One month later, the giant cake had become famous. Many tourists were standing in line outside the cafe, and the woman and her son were delighted.",
+"However, two weeks later, the street near the cafe was covered with garbage. Two neighbors were pointing at it and complaining angrily. The woman and her son looked troubled because they had not expected this to happen."
+],
+"q": [
+[
+"Please look at the fourth picture. If you were the woman, what would you be thinking?",
+"I'd be thinking, “I'm happy to have more customers, but I've caused trouble for my neighbors. I should apologize to them and clean the street right away. I also need to put more garbage cans outside.”"
+],
+[
+"Is social media a good way for small businesses to advertise?",
+"Yes, it is. Small businesses often do not have enough money for television commercials, but social media is almost free. One good photo can reach thousands of people. This gives them a chance to compete with larger companies."
+],
+[
+"Do you think tourism always has a good effect on local communities?",
+"No, I don't. Tourism creates jobs, but it can also cause noise, garbage and crowded buses. Local people may find it harder to live there. Towns need clear rules to protect their residents."
+],
+[
+"These days, many people decide where to travel after looking at photos online. Do you think this is a good trend?",
+"I have mixed feelings, but I think it is mostly good. People can discover small towns that are not in guidebooks. On the other hand, too many visitors may go to the same place. Websites should introduce a wider range of places."
+]
+]
+},
+{
+"t": "Cycling to work",
+"i": "This is a story about a man who wanted to change the way he went to work.",
+"f": "One day, a man was driving to work.",
+"n": [
+"One day, a man was driving to work. He was stuck in a heavy traffic jam, and he felt very stressed.",
+"The next day, he saw a poster at his office. It encouraged workers to cycle to work, and he thought it was a good idea.",
+"Two months later, the man was riding a bicycle to the office. Several of his coworkers had joined him, and they all looked happy and healthy.",
+"However, a few days later, there were so many bicycles in front of the office that they were blocking the sidewalk. A woman with a baby stroller was unable to pass. When the man saw this, he felt worried and realized that they needed a better place to park."
+],
+"q": [
+[
+"Please look at the fourth picture. If you were the man, what would you be thinking?",
+"I'd be thinking, “Cycling is good for us, but we shouldn't cause trouble for other people. I should move these bicycles so that she can pass. Then I'll ask the company to make a proper parking area.”"
+],
+[
+"Do you think companies should encourage their workers to exercise?",
+"Yes, I do. Workers who exercise regularly are less likely to become sick. They can also concentrate better on their jobs. This is good for both the workers and the company."
+],
+[
+"Should cars be banned from city centers?",
+"No, I don't think so. Some people, such as the elderly and people with disabilities, need cars to get around. Shops also need trucks to deliver goods. It would be better to improve trains and buses so that fewer people need to drive."
+],
+[
+"These days, more people are worried about climate change. Do you think individuals can do enough to solve this problem?",
+"No, I don't. Small actions, such as cycling or saving electricity, are important. However, factories and power plants produce much more pollution. Governments must make stricter rules for companies as well."
+]
+]
+}
+];
+const T=location.hash==='#test'?{prep:2,talk:3,q:2}:{prep:60,talk:120,q:30},KEY='story-ka-v1';
+const $=i=>document.getElementById(i),J=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
+let u=new URLSearchParams(location.search).get('u'),rec=1,card=0,step=0,end=0,tick=0,lock=null,mr=null,stream=null,chunks=[],file=null,bad=new Set();
+if(u!=='K'&&u!=='A')u='';else{$('wb').hidden=true;$('menu').href='../'+u.toLowerCase()+'/'}
+const show=i=>{for(const s of ['home','play','end'])$(s).hidden=s!==i;scrollTo(0,0)};
+const press=(box,f)=>box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',f(b)));
+const home=()=>{const d=J()[u]||{};$('cards').replaceChildren(...C.map((c,i)=>{const b=document.createElement('button');b.type='button';const n=d[i+1]||0;b.append((i+1)+'. '+c.t);const s=document.createElement('span');s.className='s';s.textContent=n?'Done '+n:'New';s.style.color='inherit';b.append(s);b.onclick=()=>start(i);return b}));press($('who'),b=>b.dataset.u===u);press($('rc'),b=>+b.dataset.r===rec);show('home')};
+$('who').querySelectorAll('button').forEach(b=>b.onclick=()=>{u=b.dataset.u;$('msg').textContent='';home()});
+$('rc').querySelectorAll('button').forEach(b=>b.onclick=()=>{rec=+b.dataset.r;home()});
+const P=(...x)=>x.map(t=>{const p=document.createElement('p');if(t.b){const b=document.createElement('b');b.textContent=t.b;p.append(b)}else p.textContent=t;return p});
+async function start(i){
+ if(!u){$('msg').textContent='Choose K or A first.';return}
+ card=i;step=0;chunks=[];file=null;mr=null;bad=new Set();$('msg').textContent='';
+ if(rec){try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){rec=0;press($('rc'),b=>+b.dataset.r===0);$('msg').textContent='この画面では録音できません。ボイスメモで録音を始めてから、もう一度カードを押してください。';return}
+  try{mr=new MediaRecorder(stream);mr.ondataavailable=e=>e.data.size&&chunks.push(e.data)}catch(e){mr=null}}
+ try{lock=await navigator.wakeLock.request('screen')}catch(e){}
+ $('pic').src=(i+1)+'.webp';$('pic').alt=C[i].t+': four pictures';show('play');run()}
+function run(){
+ const c=C[card];let s,h;
+ if(step===0){s=T.prep;h='Prepare';$('tx').replaceChildren(...P(c.i,'Your story should begin with this sentence:',{b:c.f}));$('nx').textContent='Start speaking'}
+ else if(step===1){s=T.talk;h='Speak: tell the story';$('tx').replaceChildren(...P({b:c.f}));$('nx').textContent='Finished';if(mr&&mr.state==='inactive')mr.start(1000)}
+ else{s=T.q;h='Question '+(step-1)+' of 4';const p=document.createElement('p');p.id='q';p.textContent=c.q[step-2][0];$('tx').replaceChildren(p);$('nx').textContent=step===5?'Finish':'Next question'}
+ $('pic').hidden=step>2;$('ph').textContent=h;scrollTo(0,0);end=Date.now()+s*1000;clearInterval(tick);
+ const f=()=>{const l=Math.max(0,end-Date.now());$('sc').textContent=Math.ceil(l/1000)+' s';$('fl').style.width=l/s/10+'%';if(!l)next()};f();tick=setInterval(f,200)}
+function next(){clearInterval(tick);if(++step<6)run();else finish()}
+const off=()=>{clearInterval(tick);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(lock)lock.release().catch(()=>{});lock=null};
+function stopRec(){return new Promise(ok=>{if(!mr||mr.state==='inactive')return ok();mr.onstop=()=>ok();mr.stop();setTimeout(ok,2000)})}
+const CK=['最後のコマまで話せなかった','途中で長く止まった','Q1に答えられなかった','Q2に答えられなかった','Q3に答えられなかった','Q4に答えられなかった'];
+async function finish(){
+ await stopRec();const had=chunks.length;
+ if(had){const ty=(mr.mimeType||'audio/mp4').split(';')[0];file=new File(chunks,'picture-story-'+u+'-'+(card+1)+(ty.includes('webm')?'.webm':'.m4a'),{type:ty});$('ad').src=URL.createObjectURL(file)}
+ off();$('au').hidden=!had;$('shm').textContent='';$('ans').hidden=true;$('sv').hidden=false;
+ $('ck').replaceChildren(...CK.map((t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-pressed',false);b.onclick=()=>{bad.has(i)?bad.delete(i):bad.add(i);b.setAttribute('aria-pressed',bad.has(i))};return b}));show('end')}
+$('sh').onclick=async()=>{try{if(!navigator.canShare||!navigator.canShare({files:[file]}))throw 0;await navigator.share({files:[file]})}catch(e){if(e&&e.name==='AbortError')return;$('shm').textContent='この画面からは送れません。上の再生ボタンで聞き直してください。'}};
+$('sv').onclick=()=>{const d=J();(d[u]=d[u]||{})[card+1]=(d[u][card+1]||0)+1;if(location.hash!=='#test')localStorage.setItem(KEY,JSON.stringify(d));
+ window.sync&&sync.add({u,app:'4コマ',item:(card+1)+'. '+C[card].t,mode:(d[u][card+1])+'回目',res:'できなかった '+bad.size,more:[...bad].sort().map(i=>CK[i]).join(' / ')});
+ const c=C[card];$('pic2').src=(card+1)+'.webp';const box=(h,...t)=>{const e=document.createElement('div');e.className='p';e.append(...P({b:h},...t));return e};
+ $('al').replaceChildren(box('Story',...c.n),...c.q.map((q,i)=>box('Q'+(i+1)+'. '+q[0],q[1])));$('ck').querySelectorAll('button').forEach(b=>b.disabled=true);$('sv').hidden=true;$('ans').hidden=false;$('ans').scrollIntoView()};
+$('nx').onclick=next;
+$('st').onclick=async()=>{clearInterval(tick);await stopRec();off();home()};
+$('bk').onclick=()=>{$('ad').pause();$('ad').removeAttribute('src');home()};
+home();recordStore.ready.then(()=>{if(!$('home').hidden)home()});
+}
+</script></body></html>
